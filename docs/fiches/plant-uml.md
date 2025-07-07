@@ -34,4 +34,17 @@ Lancer un conteneur PlantUML :
 ## Utilisation 
 
 - Fichier avec l'extension : `.puml`
-- Commande palette (`CTRL + SHIFT + P`) : `PlantUML: Preview Current Diagram`
+- Commande palette (`CTRL + SHIFT + P`) : 
+  - `PlantUML: Preview Current Diagram`
+  - `PlantUML: Export Current Diagram`
+
+## Exemple de code UML
+
+```plantuml
+@startuml Nom du diagramme
+
+' Dépend du type de diagramme que l'on souhaite utiliser
+' Documentation : https://plantuml.com/fr/
+
+@enduml
+```
