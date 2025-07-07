@@ -28,7 +28,6 @@ Conception
   - Plannifier des permissions
     - Lister les rôles métiers
     - Lister les ressources
-    - Matrice des droits
 - Modélisation base de données
   - MERISE ou UML
   - Dictionnaire de données
