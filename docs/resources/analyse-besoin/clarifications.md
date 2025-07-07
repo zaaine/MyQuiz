@@ -2,12 +2,12 @@
 
 Notre commanditaire : Jeff 
 
-Pour aider à la clarification du besoin, il faut poser des questions ! 
+Pour clarifier le besoin, pas le choix : il faut poser des questions ! 
 
 - Q. Quelle est la cible du projet ?
   - 1 école < 1000 élèves 
-  - pas besoin de prévoir une grosse scalabilité de l'application.
-  - évolution à court/moyen termes ? -> pas prévu ici 
+  - => pas besoin de prévoir une grosse scalabilité de l'application.
+  - évolution à court/moyen termes ? => pas prévu ici 
 
 - Q. Taille / durée d'un quiz ? 
   - variable, ça dépend de ce que souhaite l'auteur/autrice du quiz
@@ -23,14 +23,14 @@ Pour aider à la clarification du besoin, il faut poser des questions !
       - ex : PROPOSITION n°4 - en entier
 
 - Q. Qui écrira les questions ? 
-  - les utilisateurs qui auront des droits particuliers, des droits d'édition sur les quizzes  
+  - les utilisateurs qui auront des droits particulier : droits d'édition sur les quiz
   - 2 approches : 
     - approche "seeding" : Jeff nous fourni quelques quizzes de bases
-    - approche "production" : nous fourniront l'application "vierge" sans données, et avec un super admin (Jeff) capable de fournir les droits à nos divers utilisateurs afin qu'ils puissent créer des vrais quizz.
-  - Quel nom donnent on aux applications qui arrivent "vierges" et dont on peut se servir comme des services.
-    - ==> SAAS = Software as a Services
+    - approche "production" : nous fournirons l'application "vierge" sans données, avec un admin (Jeff) capable de fournir les droits à nos divers utilisateurs afin qu'ils puissent créer des vrais quiz.
+  - Quel nom donne-t-on aux applications qui arrivent "vierges" et dont on peut se servir comme des services ?
+    - ==> SaaS = Software as a Services
 
-- Q. Question QCM ou QCU, range...
+- Q. Questions QCM ou QCU ?
   - On s'impose d'avoir des QCU - Question à réponse unique
   - combien de proposition : minimum 2, maximum 6
 
@@ -45,7 +45,7 @@ Pour aider à la clarification du besoin, il faut poser des questions !
     - ex : pourquoi une **landing page** référencée servi en SSR ?
     - Tips pour le Titre Pro : penser à une landing page à part pour traiter les questions SEO
 
-  - Base de données ?? SQL ou NoSQL ??
+  - Base de données ? SQL ou NoSQL ?
     - Est-ce qu'on a des données structurées ? --> si oui, SQL
     - Structurée = tables, type de champs strictes, associations (clé étrangères et contraires)
     - BDDR = Base de données **Relationnelles** (🇺🇸 relation = table) : 
@@ -54,10 +54,9 @@ Pour aider à la clarification du besoin, il faut poser des questions !
       - MariaDB
       - Oracle
 
-
 - Q. "Site web" ou "application" ?
   - attention bcp d'abus de langage. 
-  - ici, parlons d'application car nos fonctionnalités sont variées
+  - ici, on parle plutôt d'application car nos fonctionnalités sont variées
 
 - Q. Données dont on a besoin par utilisateur ? Gestion des données personnelles ?
   - [fiche sur le RGPD](../../fiches/rgpd.md)
@@ -96,7 +95,7 @@ Pour aider à la clarification du besoin, il faut poser des questions !
 - Q. Sécurité de l'application ? Evaluation des risques ?
   - Au fur et à mesure du développement
 
-- Q. Gestion des traductions ?  (`i18n` - internationalization)
+- Q. Gestion des traductions ? (`i18n` - internationalization)
   - Pas le temps
 
 - Q. Accessibilité (`a11y` - accessibility)
