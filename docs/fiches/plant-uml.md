@@ -7,7 +7,8 @@
 
 ### Option 1 - serveur en ligne
 
-- Éditer les `Préférence User Settings (JSON)` : 
+- Éditer les `Préférence User Settings (JSON)` :
+  - `CTRL + SHIFT + P` pour ouvrir la palette de commande VSCode
 
 ```json
 {
