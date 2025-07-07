@@ -1,0 +1,36 @@
+# PlantUML
+
+## Installation
+
+- `Extension VSCode` à installer : 
+  - `PlantUML (jebbs)`
+
+### Option 1 - serveur en ligne
+
+- Éditer les `Préférence User Settings (JSON)` : 
+
+```json
+{
+  "plantuml.render": "PlantUMLServer",
+  "plantuml.server": "https://www.plantuml.com/plantuml"
+}
+```
+
+### Option 2 - serveur en local (Docker)
+
+Lancer un conteneur PlantUML :
+- `docker run -d --rm -p 8585:8080 -v $(pwd):/workspace plantuml/plantuml-server`
+
+- Éditer les `Préférence User Settings (JSON)` : 
+
+```json
+{
+  "plantuml.render": "PlantUMLServer",
+  "plantuml.server": "http://localhost:8585"
+}
+```
+
+## Utilisation 
+
+- Fichier avec l'extension : `.puml`
+- Commande palette (`CTRL + SHIFT + P`) : `PlantUML: Preview Current Diagram`
