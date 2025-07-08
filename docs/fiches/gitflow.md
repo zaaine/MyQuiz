@@ -10,13 +10,13 @@ Idée :
 - Ouvrir **votre dépôt** dans VSCode (pas celui du prof) avec un terminal à disposition.
 - Fermer éventuellement les onglets ouverts (ça va switcher chéri !).
 
-## 3. (A FAIRE UNE SEULE FOIS) Ajouter le remote du prof
+## 2. (A FAIRE UNE SEULE FOIS) Ajouter le remote du prof
 
 A faire **une seul fois pour la saison**, ajouter le remote `prof` :
 - Trouver l'URL (SSH !) du dépôt "prof" (correction/cours) via GitHub ou Kourou.
 - Puis, depuis n'importe quelle branche : `git remote add prof URL_SSH_DEPOT_PROF` 
 
-## 2. Retourner sur `master`
+## 3. Retourner sur `master`
 
 On s'assure d'avoir bien sauvegardé le code de la veille :
 
