@@ -1,6 +1,6 @@
 # Règlement Général pour la Protection des Données
 
-### 1. Pourquoi le RGPD ?
+## 1. Pourquoi le RGPD ?
 
 <details><summary>
 Pourquoi le RGPD ?
@@ -32,7 +32,7 @@ Avant le RGPD, la directive 95/46/CE de 1995 régissait la protection des donné
 
 
 
-### 2. Principes fondamentaux du RGPD
+## 2. Principes fondamentaux du RGPD
 
 <details><summary>
 Principes fondamentaux du RGPD
@@ -72,7 +72,7 @@ Le RGPD repose sur **7 principes clés** , qui doivent être respectés à chaqu
  
 </details>
 
-### 3. Collecte et traitement des données personnelles
+## 3. Collecte et traitement des données personnelles
 
 <details><summary>
 Collecte et traitement des données personnelles
@@ -113,7 +113,7 @@ Le consentement doit être :
 </details>
 
 
-### 4. Droits des utilisateurs
+## 4. Droits des utilisateurs
 
 <details><summary>
 Droits des utilisateurs
@@ -132,7 +132,7 @@ Le RGPD donne aux utilisateurs un contrôle total sur leurs données.
 
 </details>
 
-### 5. Sécurité des données
+## 5. Sécurité des données
 
 <details><summary>
 Sécurité des données
@@ -160,7 +160,26 @@ La protection des données est **une obligation légale** . Un manquement peut e
 
 </details>
 
-### Sources 
+## Sources 
 
 - [RGPD](https://www.cnil.fr/fr/reglement-europeen-protection-donnees)
 - [CNIL](https://www.cnil.fr/fr/rgpd-de-quoi-parle-t-on)
+
+## Lexique
+
+**RGPD** 🇪🇺 = Règlement Général sur la Protection des Données
+
+**CNIL** 🇫🇷 = Commission Nationale Informatique et Libertés
+
+**ANSII** = Agence nationnale de la sécurité des systèmes d'information
+
+**Intégrité** = pas falsifiable
+
+**Confidentialité** = pas consultable
+
+**Identité** = pas d'usurpation (de la source)
+
+**DPO** = Délégué à Protection des Données (généralement juriste)
+
+**CSO** = Chief Security Officer (chargé la sécurité) / DevSecOps
+
