@@ -13,8 +13,8 @@ Idée :
 ## 2. (A FAIRE UNE SEULE FOIS) Ajouter le remote du prof
 
 A faire **une seul fois pour la saison**, ajouter le remote `prof` :
-- Trouver l'URL (SSH !) du dépôt "prof" (correction/cours) via GitHub ou Kourou.
-- Puis, depuis n'importe quelle branche : `git remote add prof URL_SSH_DEPOT_PROF` 
+- Trouver l'URL (SSH !) du dépôt du/de la formatrice (correction/cours) via GitHub ou Kourou.
+- Puis, depuis n'importe quelle branche : ✅ `git remote add prof URL_SSH_DEPOT_PROF` 
 
 ## 3. Retourner sur `master`
 
@@ -36,9 +36,9 @@ On s'assure d'avoir bien sauvegardé le code de la veille :
 - S''assurer d'être bien sur la branche `master` :
   - `git branch --show-current`
 - Récupèrer le code du prof en local, sans l'intégrer à la branche courante :
-  - `git fetch prof`
+  - ✅ `git fetch prof`
 - Enfin, on écrase la branche courante (`master`) par la branche `main` du dépôt `prof` :
-  - `git reset --hard prof/main` : 
+  - ✅ `git reset --hard prof/main` 
   
 ## 4. Créer une nouvelle branche pour un nouveau challenge
 
@@ -50,5 +50,5 @@ Il ne reste plus qu'à créer une nouvelle branche pour l'atelier de la journée
 
 ## 5. Visuellement
 
+![](../resources/screens/gitflow.png)
 
-![gitflow](https://gist.github.com/assets/98805541/55a1e6c9-4805-46ff-8ba0-7766bd174696)
