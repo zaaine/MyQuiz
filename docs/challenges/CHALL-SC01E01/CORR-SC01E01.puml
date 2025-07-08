@@ -38,6 +38,6 @@ Administrateur --> UC8
 
 
 Invité --> CE1
-CE1 .> CE2 : << include >>
+CE2 .> CE1 : << extends >>
 
 @enduml
