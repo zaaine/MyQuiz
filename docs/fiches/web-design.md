@@ -29,7 +29,7 @@
 - **Détail** : Moyen à élevé, mais sans style (polices, couleurs, images réelles).  
 - **Notes** : Plusieurs variations d'une même page (ex : mobile, desktop) (ex : admin, membre)
 - **Quand** : Après le zoning, pour structurer précisément les écrans.
-- **Outil** : Papier, **Wireframe.cc**, Balsamiq, TLDraw, Excalidraw, **Figma**.
+- **Outil** : Papier, Wireframe.cc, **Whimsical**, Balsamiq, TLDraw, Excalidraw, **Figma**.
 
 
 ## 🎨 Mockup (maquette design)
