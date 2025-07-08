@@ -21,6 +21,8 @@ Le projet consiste à créer une application web de type "site vitrine". Cette a
 
 ## Cible du projet
 
+"Personne type" : un **persona**
+
 Le public cible de ce projet sont les professionnels, agences de recrutements & prestations de services, et plus généralement toute entreprise ayant des ressources financières avec besoin de ressources techniques et humaines afin de mener à bien un projet digital.  
 
 ## Spécifications fonctionnelles
@@ -48,7 +50,50 @@ Le public cible de ce projet sont les professionnels, agences de recrutements & 
   - Gestion des projets existants et des nouveaux projets
 4. **Page de contact**
   - Formulaire de demande contact
+5. **Page légale**
+  - Conformité au RGPD
+  - Mentions légales
 
+
+------------
+
+Questions complémentaires : 
+- on n'a pas de page de connexion pour l'admin ?
+- j'avais un doute sur la ligne "Technologies : raw HTML/CSS/JS" dans les notes
+  - ne vous laissez pas inflencer, en particulier si le client ne s'y connait pas trop.
+- du NoSql , si il n'y pas d'utilisateur?
+  - NoSQL = problématiques particulières
+    - `Redis` = problématique de cache / session utilisateur
+    - `Mongo` = données destructurées / inconsistentes (logs)
+    - `neo4JS` = données à organiser sous forme de graphe
+    - `ElasticSearch` = moteur de recherche
+    - `Matomo` = pour l'analytics (service SaaS, pas une BDD directement à brancher sur une BDD SQL)
+  - SQL = si besoin d'un CRUD sur des données structurée
+
+- quelle architecture de solution ? plutôt SSR ou plutôt API / SPA ? 
+  - site vitrine -> SEO important -> page web doivent renvoyées du HTML contenant de la data ! HTML doit être généré côté serveur avec les données des projet
+  - peu d'intéraction (CRUD sur une entité -> rechargement de page pour l'administrateur : OK)
+- Utiliser un CMS ? CMS JS ? 
+  - plus rapide
+  - prototyper rapidement
+  - profiter de nombreux template visuel
+  - profiter d'un backoffice déjà fourni (connexion)
+  - pluging additionnels (SEO)
+  - CMS :
+    - `Wordpress` (PHP)
+    - `Strapi` (JS) = Headless CMS (génial) --> fournir API + un backoffice (mais pas le front)
+    - `Directus` (JS) = headless CMS
+    - `Magento` / `Shopify` (ecommerce)
+- Charte graphique ? Quel contenu dans les cartes ? Quelles info dans le formulaire de contact ? 
+- Qui va créer les projets ? un seul compte ou plusieurs compte ? 
+- Public cible ? Persona ?
+- Quels réseaux sociaux ?
+- Quels types d’informations doivent figurer sur chaque fiche projet ? (description, date, client, durée, technos, lien externe…)
+- Avez-vous des besoins d'interconnectivité (ex : saleforce pour ajouter dans le pipe les personnes qui vous contact)
+- Charte graphique de l'entreprise ? Typographie ? Graphiste ?
+- Contenus marketing ? Qui rédige ? Landing pages SEO ?
+- Clients internationaux ? Localisation des contenus ?
+- Comment gérer les droits de l'administrateur ?
 
 ------------
 
