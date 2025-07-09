@@ -1,6 +1,8 @@
 # Challenge SC01E03 - Modéliser YouTube (MERISE)
 
-[Lire consciencieusement la fiche recapitulative sur MERISE](../../fiches/merise.md)
+- [Lire consciencieusement la fiche recapitulative sur MERISE](../../fiches/merise.md)
+
+- Penser à créer une branche pour travailler et ne pas perdre son travail le lendemain !
 
 ## Objectif
 
