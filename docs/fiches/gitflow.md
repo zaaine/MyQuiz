@@ -33,12 +33,14 @@ On s'assure d'avoir bien sauvegardé le code de la veille :
 
 ## 4. Récupérer les modifications du prof sur `master`
 
-- S''assurer d'être bien sur la branche `master` :
+- S'assurer d'être bien sur la branche `master` :
   - `git branch --show-current`
 - Récupèrer le code du prof en local, sans l'intégrer à la branche courante :
   - ✅ `git fetch prof`
 - Enfin, on écrase la branche courante (`master`) par la branche `main` du dépôt `prof` :
-  - ✅ `git reset --hard prof/main` 
+  - ✅ `git reset --hard prof/main`
+- On push le code du prof sur Github sur notre branche `master`
+  - ✅ `git push --force`
   
 ## 4. Créer une nouvelle branche pour un nouveau challenge
 
