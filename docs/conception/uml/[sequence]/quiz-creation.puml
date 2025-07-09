@@ -23,7 +23,7 @@ Interface --> Auteur : redirige vers une page d'édition du quiz
 == Insertion des questions ==
 loop pour chaque question
   Auteur -> Interface : remplit dans un champ la description d'une question
-  Interface -> API : POST /questions {description, quiz_id}
+  Interface -> API : POST /quizzes/:quiz_id/questions {description}
   API -> BDD : INSERT INTO "question" {description, quiz_id}
   activate BDD
   BDD --> API : ID de la question générée

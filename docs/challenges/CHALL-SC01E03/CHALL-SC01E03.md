@@ -28,3 +28,15 @@ On organise sa conception (méthode MERISE) :
 
 Rappel : une modélisation est une représentation de la réalité, donc il y a souvent plusieurs solutions pour répondre à la même problématique ! Autrement dit, si votre solution identique à la correction, elle n'est pas nécessairement fausse pour autant. En revanche, elle peut être maladroite, et poser des problèmes au moment de l'implémentation.
 
+
+Rappel :
+- Le plus difficile, c'est le MCD
+- Le MLD c'est la traduction directe de ce MCD
+- Le dictionnaire de données peut-être généré automatiquement par un LLM à partir du MLD
+- Le script SQL peut être généré automatiquement par un LLM à partir du dictionnaire
+
+N'hésitez pas à faire la conception MCD à plusieurs (pair-programming), dès la conception ou bien pour avoir une relecture !
+
+## API Design 
+
+- Continuer à réfléchir aux différents endpoints de l'API dans le [fichier suivant](../../conception/api-rest/endpoints.md)
