@@ -1,7 +1,6 @@
 import { Router } from "express";
+import * as usersController from "../controllers/users.controller.js"
 
 export const router = Router();
 
-router.get("/users", (req, res) => {
-  res.json([]);
-});
+router.get("/users", usersController.getAllUsers);

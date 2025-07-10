@@ -4,10 +4,11 @@ import { router as apiRouter } from "./routers/index.router.js";
 // Créer une app Express
 export const app = express();
 
+// Brancher le routeur de l'API
 app.use("/api", apiRouter);
 
 // Configure
-app.get("/", (req, res) => {
+app.get("/info", (req, res) => {
   const url = req.url;
   const ip = req.ip;
   const headers = req.headers;
