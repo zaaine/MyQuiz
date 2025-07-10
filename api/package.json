@@ -4,15 +4,18 @@
   "scripts": {
     "build": "tsc",
     "start": "node --env-file=.env dist/index.js",
-    "dev": "tsx --watch --env-file=.env index.ts"
+    "dev": "tsx --watch --env-file=.env index.ts",
+    "db:migrate:dev": "prisma migrate dev --schema=./src/models/schema.prisma --name auto"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^24.0.12",
+    "prisma": "^6.11.1",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3"
   },
   "dependencies": {
+    "@prisma/client": "^6.11.1",
     "express": "^5.1.0"
   }
 }
