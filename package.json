@@ -1,0 +1,19 @@
+{
+  "name": "sc01234-oquiz",
+  "version": "1.0.0",
+  "description": "Oquiz - Plateforme de quiz",
+  "directories": {
+    "doc": "docs"
+  },
+
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/O-clock-Athenes/SC01-oquiz.git"
+  },
+  "keywords": ["quiz"],
+  "author": "athenes@oclock.io",
+  "license": "ISC",
+  "workspaces": [
+    "api"
+  ]
+}
