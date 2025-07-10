@@ -9,11 +9,11 @@ API base URL :
 
 ## 📚 Quiz views
 
-| Verbe | Chemin                   | Request | Response                  | Description   | Notes                                  | Pages |
-| ----- | ------------------------ | ------- | ------------------------- | ------------- | -------------------------------------- | ----- |
-| GET   | `/quizzes`               | -       | `Array<Quiz+Auteur+Tags>` | Tous les quiz | Query params : `?order=recent&limit=5` | Home  |
-| GET   | `/quizzes/:id`           | -       | `Quiz+Auteur,Tags`        | Quiz complet  |                                        | Jouer |
-| GET   | `/quizzes/:id/questions` | -       | `Array<Questions,Choix>`  |               |                                        | Jouer |
+| Verbe | Chemin                   | Request | Response                  | Description   | Notes                                 | Pages |
+| ----- | ------------------------ | ------- | ------------------------- | ------------- | ------------------------------------- | ----- |
+| GET   | `/quizzes`               | -       | `Array<Quiz+Auteur+Tags>` | Tous les quiz | Query params : `?order=recent&page=5` | Home  |
+| GET   | `/quizzes/:id`           | -       | `Quiz+Auteur,Tags`        | Quiz complet  |                                       | Jouer |
+| GET   | `/quizzes/:id/questions` | -       | `Array<Questions,Choix>`  |               |                                       | Jouer |
 
 Remarque, on aurait le choix : 
 - Option 1 : `GET /quizzes/:id` qui renvoie `Quiz+auteur+tags+questions+choix` (1 seule requête à l'API)
@@ -21,23 +21,26 @@ Remarque, on aurait le choix :
 
 ## 🛠️ Quiz Edition
 
-| Verbe  | Chemin                  | Request                | Response     | Description                | Notes | Pages    |
-| ------ | ----------------------- | ---------------------- | ------------ | -------------------------- | ----- | -------- |
-| POST   | `/quizzes`              | `{title}`              | Quiz créé    | Créer un quiz              | -     | Création |
-| PATCH  | `/quizzes/:id`          | `{title, description}` | Quiz modifié | Modifier un quiz           | -     | Édition  |
-| PUT    | `/quizzes/:id/tags/:id` | -                      | -            | Ajouter un tag à un quiz   | -     | Édition  |
-| DELETE | `/quizzes/:id/tags/:id` | -                      | -            | Supprimer un tag d’un quiz | -     | Édition  |
+| Verbe  | Chemin                  | Request                | Response     | Description                | Notes                | Pages    |
+| ------ | ----------------------- | ---------------------- | ------------ | -------------------------- | -------------------- | -------- |
+| POST   | `/quizzes`              | `{title, description}` | Quiz créé    | Créer un quiz              | `author_id` via auth | Création |
+| PATCH  | `/quizzes/:id`          | `{title, description}` | Quiz modifié | Modifier un quiz           | -                    | Édition  |
+| PUT    | `/quizzes/:id/tags/:id` | -                      | -            | Ajouter un tag à un quiz   | -                    | Édition  |
+| DELETE | `/quizzes/:id/tags/:id` | -                      | -            | Supprimer un tag d’un quiz | -                    | Édition  |
 
 ## ❓ Questions & Choix
 
-| Verbe  | Chemin                   | Request                            | Response | Description                   | Notes | Pages   |
-| ------ | ------------------------ | ---------------------------------- | -------- | ----------------------------- | ----- | ------- |
-| POST   | `/quizzes/:id/questions` | `{description, level_id}`          | -        | Ajouter une question          | -     | Édition |
-| PATCH  | `/questions/:id`         | `{description, level_id}`          | -        | Modifier une question         | -     | Édition |
-| DELETE | `/questions/:id`         | -                                  | -        | Supprimer question (et choix) | -     | Édition |
-| POST   | `/choices`               | `{quiz_id, description, is_valid}` | -        | Ajouter une choix             | -     | Édition |
-| PATCH  | `/choices/:id`           | `{description, is_valid}`          | -        | Modifier une choix            | -     | Édition |
-| DELETE | `/choices/:id`           | -                                  | -        | Supprimer une choix           |       | Édition |
+| Verbe  | Chemin                   | Request                   | Response | Description                   | Notes | Pages   |
+| ------ | ------------------------ | ------------------------- | -------- | ----------------------------- | ----- | ------- |
+| POST   | `/quizzes/:id/questions` | `{description, level_id}` | -        | Ajouter une question          | -     | Édition |
+| PATCH  | `/questions/:id`         | `{description, level_id}` | -        | Modifier une question         | -     | Édition |
+| DELETE | `/questions/:id`         | -                         | -        | Supprimer question (et choix) | -     | Édition |
+| POST   | `/questions/:id/choices` | `{description, is_valid}` | -        | Ajouter un choix              | -     | Édition |
+| PATCH  | `/choices/:id`           | `{description, is_valid}` | -        | Modifier un choix             | -     | Édition |
+| DELETE | `/choices/:id`           | -                         | -        | Supprimer un choix            |       | Édition |
+
+Notes : 
+- On pourrait ajouter une route `PUT /questions/:id/choices` avec comme body `Array<{ description, is_valid}>` pour venir modifier tous les choix d'un quiz d'un seul coup
 
 ## 🎮 Quiz Player
 
@@ -46,7 +49,7 @@ Remarque, on aurait le choix :
 | POST  | `/quizzes/:id/attempts` | Note 1  | Note 2                   | Enregistrer une tentative     | -     | Jouer |
 | GET   | `/quizzes/:id/attempts` | -       | `Array<{user, attempt}>` | Voir les tentatives d’un quiz | -     | Admin |
 
-- Note 1 : `{score, maxScore, details: Array<{question_id, user_choice_id}>}`
+- Note 1 : `Array<{question_id, user_choice_id}>`
 - Note 2 : `{ Attempt + Array<{question_id, user_choice_id, good_choice_id}>>`
 
 ## 👤 Utilisateur & Authentification
@@ -56,6 +59,9 @@ Remarque, on aurait le choix :
 | GET   | `/users`              | -                   | `Array<User>`                 | Liste des utilisateurs          | -     | Admin      |
 | GET   | `/users/:id/profile`  | -                   | `{User, nb_quiz_played}`      | Profil d’un utilisateur         | -     | Profil     |
 | GET   | `/users/:id/attempts` | -                   | `Array<{quiz, score, date}>`  | Tentatives d’un utilisateur     | -     | Historique |
+
+| Verbe | Chemin                | Request             | Response                      | Description                     | Notes | Pages      |
+| ----- | --------------------- | ------------------- | ----------------------------- | ------------------------------- | ----- | ---------- |
 | POST  | `/auth/register`      | Note 1              | `User`                        | Inscription                     | -     | Signup     |
 | POST  | `/auth/login`         | `{email, password}` | `{accessToken, refreshToken}` | Connexion                       | -     | Signin     |
 | POST  | `/auth/refresh`       | Refresh token       | `{accessToken, refreshToken}` | Renouvellement automatique      | -     | Tâche fond |
