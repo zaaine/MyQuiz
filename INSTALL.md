@@ -13,6 +13,7 @@ Pré-requis :
 npm install
 
 # Copier et ajuster les variables d'environnement pour l'API
+# (attention au port de la BDD si vous utilisez Docker)
 cp api/.env.example api/.env
 code api/.env
 
