@@ -9,9 +9,7 @@
     "dev:back": "npm run dev -w api",
     "dev:front": "npm run dev -w client",
     "db:reset": "npm run db:migrate:reset -w api && npm run db:seed -w api"
-    
   },
-
   "repository": {
     "type": "git",
     "url": "git+https://github.com/O-clock-Athenes/SC01-oquiz.git"

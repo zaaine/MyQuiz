@@ -72,7 +72,7 @@ npm run db:migrate:dev -w api
 
 ```bash
 # Démarrer le serveur API (Node - Express)
-npm run dev: -w api
+npm run dev -w api
 
 # Démarrer le serveur Svelte (Vite)
 npm run dev -w client
