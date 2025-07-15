@@ -4,7 +4,7 @@
 
 Pré-requis : 
 - `Node.js` (22)
-- `Postgres` (17)
+- `Postgres` (17) (ou Docker)
 
 ### Installation
 
