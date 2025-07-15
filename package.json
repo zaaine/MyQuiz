@@ -5,6 +5,12 @@
   "directories": {
     "doc": "docs"
   },
+  "scripts": {
+    "dev:back": "npm run dev -w api",
+    "dev:front": "npm run dev -w client",
+    "db:reset": "npm run db:migrate:reset -w api && npm run db:seed -w api"
+    
+  },
 
   "repository": {
     "type": "git",
@@ -14,7 +20,8 @@
   "author": "athenes@oclock.io",
   "license": "ISC",
   "workspaces": [
-    "api"
+    "api",
+    "client"
   ]
 }
 

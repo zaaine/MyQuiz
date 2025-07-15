@@ -12,7 +12,7 @@
     "db:migrate:reset": "prisma migrate reset --force --schema=./src/models/schema.prisma",
     "db:generate": "prisma generate --schema=./src/models/schema.prisma",
     "db:studio": "prisma studio --schema=./src/models/schema.prisma",
-    "db:seed": "tsx --env-file=.env ./src/models/seed.ts"
+    "db:seed": "tsx --env-file=.env ./src/models/seeding.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
@@ -23,6 +23,8 @@
   },
   "dependencies": {
     "@prisma/client": "^6.11.1",
+    "@types/cors": "^2.8.19",
+    "cors": "^2.8.5",
     "express": "^5.1.0"
   }
 }

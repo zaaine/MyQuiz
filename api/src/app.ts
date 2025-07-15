@@ -1,8 +1,13 @@
+import cors from "cors";
 import express from "express"; // Pour installer les types d'Express : npm i --save-dev @types/express -w api 
 import { router as apiRouter } from "./routers/index.router.js";
+import { config } from "../config.js";
 
 // Créer une app Express
 export const app = express();
+
+// Autoriser les requêtes cross-origin
+app.use(cors({ origin: config.server.allowedOrigins }));
 
 // Brancher le routeur de l'API
 app.use("/api", apiRouter);
