@@ -20,6 +20,8 @@ services:                 # Liste des serveurs (nos conteneurs !)
     build:                    # Plutôt que de partir d'une image existante, on demande à compose de générer l'image à partir de :
       context: ./api          # ce dossier
       dockerfile: Dockerfile  # ce Dockerfile
+    # image:                  # Pour partir d'une image existante, on pourrait plutôt utiliser cette syntaxe
+    #   oquiz-api             # Nom de l'image de laquelle on part
     restart: unless-stopped   # Redémarre automatiquement mon service en cas de crash (sauf si je l'ai éteint manuellement)
     environment:
       DATABASE_URL: postgres://oquiz:oquiz@database:5432/oquiz   # On lit directement dans le conteneur (database) puisqu'on est sur le meme network = le port 5432 j'ai accès depuis cet autre conteneur
