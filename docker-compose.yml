@@ -33,7 +33,21 @@ services:                 # Liste des serveurs (nos conteneurs !)
     depends_on:
       - database # On s'assure que le service "database" soit lancé avant de lancer ce service
  
-  # Pour le kiff : pour visualiser et manipuler la BDD via une interface graphique
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:  # équivalent du --build-arg
+        - VITE_API_BASE_URL=http://localhost:3001/api
+    restart: unless-stopped
+    ports:
+      - 8000:80
+    depends_on:
+      - api
+    networks:
+      - oquiz-network
+
+  # Service complémentaire : pour visualiser et manipuler la BDD via une interface graphique
   adminer:
     image: adminer
     restart: unless-stopped
