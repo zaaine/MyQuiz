@@ -58,6 +58,21 @@ services:                 # Liste des serveurs (nos conteneurs !)
     networks:
       - oquiz-network
 
+  # Reverse proxy nginx
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - 80:80
+    depends_on:
+      - api
+      - client
+    networks:
+      - oquiz-network
+
+
 networks:        # Liste des réseaux
   oquiz-network: # Nom du réseau
 

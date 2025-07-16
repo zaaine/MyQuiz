@@ -4,12 +4,13 @@ actor "Navigateur" as client
 
 node "Virtual Private Server (VPS)" {
 
-  node "Reverse Proxy (NGinx)" as proxy {
-    port 80
-    port 443
-  }
 
   node "Docker Network" {
+    
+    node "Reverse Proxy (NGinx)" as proxy {
+      port 80
+      port 443
+    }
     
     node "Conteneur API" {
       component "Serveur HTTP (API Node.js)" as api #LightBlue {
