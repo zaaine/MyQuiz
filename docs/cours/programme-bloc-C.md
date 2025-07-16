@@ -12,9 +12,9 @@ SC02 : Devops
 
 - FERIÉ
 - SC02E01 : Docker
-- SC02E02 : Tests automatisés
-- SC02E03 : Automatisation
-- SC02E04 : Déploiement
+- SC02E03 : Déploiement
+- SC02E03 : Tests automatisés
+- SC02E04 : Automatisation
 
 SC03 : API TypeScript
 
