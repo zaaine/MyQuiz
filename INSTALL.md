@@ -77,3 +77,42 @@ npm run dev -w api
 # Démarrer le serveur Svelte (Vite)
 npm run dev -w client
 ```
+
+
+## Environnement de production
+
+### Premier déploiement
+
+Pré-requis : 
+- Installer Docker
+- Cloner le dépôt
+- Se connecter à la machine en SSH et se déplacer dans le dépôt
+
+```bash
+# Créer un fichier pour les variables d'environnement
+cp .env.docker.example .env.docker
+
+# Ajuster les variables avec nano
+nano .env.docker
+
+# Lancer les services
+docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d
+```
+
+### Déploiement futur
+
+```bash
+# Pull les derniers changement
+git pull
+
+# Eteint les conteneurs
+docker compose -p oquiz down
+
+# Supprimer les deux images avant de les rebuild
+docker rmi oquiz-client oquiz-api
+
+# Relancer les services
+docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d
+```
+
+TODO : faire un diagramme d'activité pour illustrer la démarche du déploiement manuel
