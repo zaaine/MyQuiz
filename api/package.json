@@ -16,7 +16,8 @@
     "db:seed": "tsx --env-file=.env ./src/models/seeding.ts",
     "======= Pour les tests ========": "========================",
     "test:unit": "tsx --test ./**/*.unit.test.ts",
-    "test:spec": "tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts"
+    "test:spec": "tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts",
+    "test": "npm run test:unit && npm run test:spec"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
