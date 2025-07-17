@@ -50,21 +50,20 @@ describe("[GET] /api/users", () => {
 
   it("should accept the 'limit' query param", async () => {
     // Arrange
-    const LIMIT = 3;
-
-    const database = await prisma.user.createMany({ data: [
+    await prisma.user.createMany({ data: [
       { firstname: "Charlie", lastname: "Smith", email: "charlie@example.com", password: "SecurePass1!" },
       { firstname: "Diana", lastname: "Johnson", email: "diana@example.com", password: "MyPass123!" },
       { firstname: "Edward", lastname: "Brown", email: "edward@example.com", password: "StrongPwd2!" },
       { firstname: "Fiona", lastname: "Davis", email: "fiona@example.com", password: "SafeWord4!" },
       { firstname: "George", lastname: "Wilson", email: "george@example.com", password: "Password5!" }
-    ]})
+    ]});
+    const NB_OF_REQUESTED_USERS = 3;
       
     // Act
-    const httpResponse = await fetch(`http://localhost:7357/api/users?limit=${LIMIT}`)
+    const httpResponse = await fetch(`http://localhost:7357/api/users?limit=${NB_OF_REQUESTED_USERS}`);
     const users: Array<any> = await httpResponse.json();
     
     // Assert
-    assert.strictEqual(users.length, LIMIT);
+    assert.strictEqual(users.length, NB_OF_REQUESTED_USERS);
   });
 });
