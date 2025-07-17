@@ -1,0 +1,10 @@
+services:
+  oquiz_test_database:
+    image: postgres:17
+    environment:
+      - POSTGRES_USER=oquiztest
+      - POSTGRES_PASSWORD=oquiztest
+      - POSTGRES_DB=oquiztest
+    ports: 
+      - 5437:5432
+
