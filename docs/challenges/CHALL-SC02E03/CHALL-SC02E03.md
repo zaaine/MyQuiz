@@ -5,7 +5,7 @@
     - en particulier, lire les titres, et quelques paragraphes qui vous semblent pertinents
 
 - Gitflow :
-  - [documentation](https://gist.github.com/enzoclock/5f4eb5cf9061a65a0a16a2c14319b264)
+  - [documentation](../../fiches/gitflow.md)
   - récupérer le code réalisé en cours sur la branche `master` de votre dépôt local et créer une branche dédiée pour le challenge
   - 🔥 n'hésitez pas à créer une **pull request** en fin de challenge si vous souhaitez un retour !
 
@@ -16,7 +16,7 @@
 
 
 <details><summary>
-Exemmple de tests à implémenter
+Exemple de tests à implémenter
 </summary>
 
 ```js
@@ -27,7 +27,7 @@ Exemmple de tests à implémenter
 
 // - GET /tags/:id
 //   - si le tag existe dans la BDD, il est renvoyé avec les bonnes propriétés attendues
-//   - si le tag demandé n'existe pas, il n'est pas renvoyé
+//   - si le tag demandé n'existe pas, on nous renvoie une 404
 
 // - POST /tags
 //   - si toutes les données sont fournies, le tag est bien créé et présent dans la BDD
@@ -41,7 +41,7 @@ Exemmple de tests à implémenter
 //   - si le tag n'existe pas, la requête échoue (404)
 //   - si les données fournies se respectent pas les conditions de validation, la requête échoue (400)
 //   - s'il existe déjà un tag avec le même nom, la requête échoue (409)
-//   - si le tags existe, mais que le nom est déjà utilisé par un autre tag, il n'est pas renvoyé
+//   - si le tags existe, mais que le nom est déjà utilisé par un autre tag, on nous renvoie une 404
 
 // - DELETE /tags/:id
 //   - si le tag existe, il est supprimé (204) et n'est plus présent en BDD
