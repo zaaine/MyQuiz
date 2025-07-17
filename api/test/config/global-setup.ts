@@ -31,7 +31,7 @@ let server: Server;
 before(async () => {
   // Lancer la BDD oquiztest via un docker compose
   const composeFileAbsolutePath = path.resolve(import.meta.dirname, "compose.test.yml");
-  await $`docker compose -f ${composeFileAbsolutePath} -p oquiztest up -d`;
+  await $`docker compose -f ${composeFileAbsolutePath} -p oquiztest up -d > /dev/null 2>&1`;
   await $`sleep 1`; // Attendre une petite seconde pour s'assurer qu'elle tourne bien
 
   // Créer les tables dans cette BDD
@@ -58,7 +58,7 @@ after(async () => {
   await prisma.$disconnect();
 
   // On éteint la base de données de test
-  await $`docker compose -p oquiztest down`;
+  await $`docker compose -p oquiztest down > /dev/null 2>&1`;
 });
 
 

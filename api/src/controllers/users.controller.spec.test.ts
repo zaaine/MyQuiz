@@ -21,9 +21,30 @@ describe("[GET] /api/users", () => {
     // Assert
     // - s'assurer que le retour de l'API correspond bien à l'utilisateur qu'on a inséré en base avec prisma
     assert.strictEqual(responseUsers.length, 2); // On vérifie que c'est un tableau avec 2 éléments
-    assert.strictEqual(responseUsers[0].id, databaseUsers[0].id);
+    assert.strictEqual(responseUsers[0].id, databaseUsers[0].id); // On vérifie que l'ID reçu pour Alice est bien le même que celui la BDD
     assert.strictEqual(responseUsers[1].id, databaseUsers[1].id);
     assert.strictEqual(responseUsers[0].email, "alice@oclock.io");
     assert.strictEqual(responseUsers[1].email, "bobby@oclock.io");
+  });
+
+  it("should return users with the necessary properties", async () => {
+    // Arrange
+    const databaseAlice = await prisma.user.create({ data: {
+      firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: "P4$$word!"
+    } });
+
+    // Act
+    const httpResponse = await fetch("http://localhost:7357/api/users");
+    const [apiAlice] = await httpResponse.json();
+
+    // Assert
+    assert.deepStrictEqual(apiAlice, {
+      id: databaseAlice.id,
+      firstname: databaseAlice.firstname,
+      lastname: databaseAlice.lastname,
+      email: databaseAlice.email,
+      created_at: databaseAlice.created_at.toISOString(),
+      updated_at: databaseAlice.updated_at.toISOString()
+    });
   });
 });
