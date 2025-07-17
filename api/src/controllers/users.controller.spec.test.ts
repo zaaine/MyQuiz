@@ -47,4 +47,24 @@ describe("[GET] /api/users", () => {
       updated_at: databaseAlice.updated_at.toISOString()
     });
   });
+
+  it("should accept the 'limit' query param", async () => {
+    // Arrange
+    const LIMIT = 3;
+
+    const database = await prisma.user.createMany({ data: [
+      { firstname: "Charlie", lastname: "Smith", email: "charlie@example.com", password: "SecurePass1!" },
+      { firstname: "Diana", lastname: "Johnson", email: "diana@example.com", password: "MyPass123!" },
+      { firstname: "Edward", lastname: "Brown", email: "edward@example.com", password: "StrongPwd2!" },
+      { firstname: "Fiona", lastname: "Davis", email: "fiona@example.com", password: "SafeWord4!" },
+      { firstname: "George", lastname: "Wilson", email: "george@example.com", password: "Password5!" }
+    ]})
+      
+    // Act
+    const httpResponse = await fetch(`http://localhost:7357/api/users?limit=${LIMIT}`)
+    const users: Array<any> = await httpResponse.json();
+    
+    // Assert
+    assert.strictEqual(users.length, LIMIT);
+  });
 });
