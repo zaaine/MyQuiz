@@ -1,32 +1,18 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.js";
+import z from "zod";
 
 export async function getAllUsers(req: Request, res: Response) {
   // Query param : ?limit=5
-  const limit = parseNumberParam(req.query.limit);
+  const { success, data } = await z.coerce.number().safeParseAsync(req.query.limit); // { success: true, data: 1 }   |   { success: false, error: ... }
+  const limit = success ? data : null;;
 
-  if (!limit) {
-    const users = await prisma.user.findMany({
-      omit: { password: true },
-    });
-    res.json(users);
-  } else {
-    const users = await prisma.user.findMany({
-      omit: { password: true },
-      take: limit
-    });
-    res.json(users);
-  }
+  // Appel la BDD
+  const users = await prisma.user.findMany({
+    omit: { password: true },
+    ...(limit ? { take: limit } : {}) // Sucre syntaxique
+  });
 
-}
-
-function parseNumberParam(param: unknown) {
-  if (typeof param === "string") {
-    const nb = Number.parseInt(param);
-    if (isNaN(nb)) { return null; }
-
-    return nb;
-  }
-
-  return null;
+  // Réponse au client
+  res.json(users);
 }
