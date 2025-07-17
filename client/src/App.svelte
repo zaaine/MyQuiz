@@ -3,7 +3,7 @@
 </header>
 
 <main>
-  <p>Nous sommes le {new Date().toLocaleDateString("fr-FR")}</p>
+  <p>Nous sommes le {toReadableDate(new Date())}</p>
 
   {#if isLoading}
     <p>Données en cours de chargement...</p>
@@ -33,6 +33,7 @@
 
 
 <script lang="ts">
+  import { toReadableDate } from "./lib/utils";
   import { api, type UserDTO } from "./services/api";
 
   let users = $state<UserDTO[]>([]);
