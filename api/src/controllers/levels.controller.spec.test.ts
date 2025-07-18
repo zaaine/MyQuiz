@@ -98,3 +98,26 @@ describe("[POST] /api/levels", () => {
     assert.deepStrictEqual(body, { status: 500, error: "Internal server error" });
   });
 });
+
+describe("[PATCH] /api/levels/:id", () => {
+  it("should update the level name in the database", async () => {
+    // Arrange
+    const [levelToUpdate] = await prisma.level.createManyAndReturn({ data: [
+      { name: "A mettre à jour"}
+    ]});
+    const NEW_NAME = "Nouveau nom du niveau"
+
+    // Act
+    const httpResponse = await fetch(`http://localhost:7357/api/levels/${levelToUpdate.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: NEW_NAME })
+    });
+    const updatedLevel = await httpResponse.json();
+
+    // Assert
+    assert.strictEqual(httpResponse.status, 200);
+    assert.strictEqual(updatedLevel.name, NEW_NAME);
+    assert.notEqual(updatedLevel.created_at, updatedLevel.updated_at);
+  });
+});
