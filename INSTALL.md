@@ -116,3 +116,15 @@ docker compose -f docker-compose.yml -p oquiz --env-file=.env.docker up -d
 ```
 
 TODO : faire un diagramme d'activité pour illustrer la démarche du déploiement manuel
+
+
+## Environnement de test
+
+```bash
+# Lancer les tests unitaires
+npm run test:unit -w api
+npm run test -w client
+
+# Lancer les tests d'intégration
+npm run test:spec -w api
+```
