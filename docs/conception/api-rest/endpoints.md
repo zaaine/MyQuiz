@@ -76,8 +76,8 @@ Notes :
 | ------ | ------------- | -------- | ------------------------------ | ------------------- | ------------------------------------------- | ----- |
 | GET    | `/levels`     | -        | `Array<{level, nb_questions}>` | Liste des niveaux   |                                             | Jouer |
 | GET    | `/levels/:id` | -        | `{level, question_ids[]}`      | Infos d’un niveau   |                                             | Jouer |
-| POST   | `/levels`     | `{name}` | -                              | Créer un niveau     | Admin uniquement                            | Admin |
-| PATCH  | `/levels/:id` | `{name}` | -                              | Modifier un niveau  | Admin uniquement                            | Admin |
+| POST   | `/levels`     | `{name}` | -                              | Créer un niveau     | S'assurer que le nom est unique             | Admin |
+| PATCH  | `/levels/:id` | `{name}` | -                              | Modifier un niveau  | S'assurer que le nom est unique             | Admin |
 | DELETE | `/levels`     | -        | -                              | Supprimer un niveau | Uniquement s’il n’est lié à aucune question | Admin |
 
 ## 🏷️ Thèmes (Tags)

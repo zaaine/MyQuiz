@@ -37,4 +37,26 @@ describe("[POST] /levels", () => {
     assert.ok(createdLevel.updated_at);
     assert.strictEqual(createdLevel.name, "mon nouveau level");
   });
+
+  it("should return a 409 if the level to create is already taken", async () => {
+    // Arrange
+    // - créer un level en BDD
+    const NAME = "DEJA PRIS";
+    await prisma.level.create({ data: { name: NAME } });
+
+    // Act
+    // - tenter de creer le même 
+    const httpReponse = await fetch("http://localhost:7357/api/levels", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: NAME })
+    });
+    const body = await httpReponse.json();
+
+    // Assert
+    // - 409
+    assert.strictEqual(httpReponse.status, 409);
+    // - body explicatif
+    assert.match(body.error, /Tag name already taken/);
+  });
 });
