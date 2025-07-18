@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import z from "zod";
+import { HttpClientError } from "../lib/errors.js";
 
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express
   // Plusieurs façon d'appeler ce middleware :
@@ -9,7 +10,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   // 1) Logger l'erreur pour la traçabilité
   console.error(error);
 
-  // 2) Gérer les erreurs de validation Zod - 400
+  // 2) Gérer les erreurs de validation Zod - 400 (note : techniquement il faudrait 422, mais l'erreur est trop courante)
   // Vérifier si l'erreur reçue est une erreur zod ? 
   if (error instanceof z.ZodError) {
     res
@@ -21,8 +22,22 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     return;
   }
 
+  // 3) Gérer les erreurs client controllées
+  // Toutes les HttpClientError
+  // - ex : throw new NotFoundError()
+  // - ex : throw new ConflictError()
+  if (error instanceof HttpClientError) {
+    res
+      .status(error.status)
+      .json({
+        status: error.status,
+        error: error.message
+      });
+    return;
+  }
 
-  // 3) Gérer les erreurs serveurs - 500
+
+  // 4) Gérer les erreurs serveurs - 500
   // Toutes les erreurs non controllées
   // - ex : la BDD plante
   // - ex : on a fait une erreur de syntaxe

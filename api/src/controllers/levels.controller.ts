@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.js";
+import { NotFoundError } from "../lib/errors.js";
 
 export async function getAllLevels(req: Request, res: Response) {
   // Récupérer tous les levels en BDD
@@ -35,13 +36,7 @@ export async function createLevel(req: Request, res: Response) {
 
 export async function updateLevel(req: Request, res: Response) {
   // Récupérer l'ID de level à mettre à jour
-  const levelId = parseInt(req.params.id)
-  
-  // Valider l'ID (isNaN) --> sinon 400
-  if (isNaN(levelId)) {
-    res.status(400).json({ status : 400, error : "Invalid Id in parameters " })
-    return;
-  }
+  const levelId = await z.coerce.number().int().min(1).parseAsync(req.params.id);
   
   // Valider le body (name string non nulle) --> sinon 400
   const updateLevelBodySchema = z.object({
@@ -51,9 +46,8 @@ export async function updateLevel(req: Request, res: Response) {
 
   // Récupérer le level (par son Id) à mettre à jour en BDD --> sinon 404
   const foundLevel = await prisma.level.findUnique({ where: { id : levelId } });
-
-  if(!foundLevel){
-    res.status(404).json({ status : 404, error : `Level not found: ${levelId}` });
+  if (!foundLevel){
+    throw new NotFoundError(`Level not found: ${levelId}`);
   }
 
   // Vérifier si un level du même nom n'existe pas déjà --> sinon 409
