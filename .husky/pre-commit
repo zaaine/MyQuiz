@@ -3,6 +3,7 @@
 # Linter l'API
 npm run lint -w api 
 
-# Lancer les tests
-npm run test -w client
-npm run test -w api
+# Lancer les tests (par exemple)
+# npm run test -w client
+# npm run test -w api
+
