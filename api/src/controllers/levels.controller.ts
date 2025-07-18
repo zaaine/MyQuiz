@@ -15,11 +15,9 @@ export async function createLevel(req: Request, res: Response) {
   const createLevelSchema = z.object({
     name: z.string().min(1)
   });
-  const { data, error } = await createLevelSchema.safeParseAsync(req.body);
-  if (error) {
-    res.status(400).json({ status: 400, error: z.prettifyError(error) }); // Réponse au client
-    return; // Arrêter la fonction
-  }
+  
+  // Si le body ne respect pas, une erreur Zod est levée : le code s'arrête + l'erreur est transmise au global erreur handle pour gestion (400)
+  const data = await createLevelSchema.parseAsync(req.body); 
 
   // Vérifie s'il n'existe pas déjà un level avec le même nom
   const alreadyExistingLevel = await prisma.level.findFirst({ where: { name: data.name } });

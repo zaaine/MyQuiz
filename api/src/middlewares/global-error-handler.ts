@@ -1,15 +1,31 @@
 import type { NextFunction, Request, Response } from "express";
+import z from "zod";
 
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express
   // Plusieurs façon d'appeler ce middleware :
   // - dans un controlleur en amont, `next(error)`
   // - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
   
+  // 1) Logger l'erreur pour la traçabilité
   console.error(error);
 
-  // Serveur errors (toutes les erreurs non controllées) : 500
-  // - Ex : la BDD plante
-  // - Ex : on a fait une erreur de syntaxe
+  // 2) Gérer les erreurs de validation Zod - 400
+  // Vérifier si l'erreur reçue est une erreur zod ? 
+  if (error instanceof z.ZodError) {
+    res
+      .status(400)
+      .json({
+        status: 400,
+        error: z.prettifyError(error)
+      })
+    return;
+  }
+
+
+  // 3) Gérer les erreurs serveurs - 500
+  // Toutes les erreurs non controllées
+  // - ex : la BDD plante
+  // - ex : on a fait une erreur de syntaxe
   res
     .status(500)
     .json({
