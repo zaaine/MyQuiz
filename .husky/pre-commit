@@ -7,7 +7,7 @@ npm run lint -w api
 npm run build -w api
 
 # Build le front
-npm run build -w client
+# npm run build -w client
 
 # Lancer les tests (par exemple)
 # npm run test -w client
