@@ -1,8 +1,9 @@
 import cors from "cors";
-import express from "express"; // Pour installer les types d'Express : npm i --save-dev @types/express -w api 
+import express, { Request, Response } from "express"; // Pour installer les types d'Express : npm i --save-dev @types/express -w api 
 import { router as apiRouter } from "./routers/index.router.js";
 import { config } from "../config.js";
 import { globalErrorHandler } from "./middlewares/global-error-handler.js";
+import { NotFoundError } from "./lib/errors.js";
 
 // Créer une app Express
 export const app = express();
@@ -22,6 +23,11 @@ app.get("/info", (req, res) => {
   const ip = req.ip;
   const headers = req.headers;
   res.json({ url, ip, headers });
+});
+
+// Not found Middleware
+app.use(() => {
+  throw new NotFoundError("Resource not found");
 });
 
 // Global error middleware

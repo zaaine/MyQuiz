@@ -5,7 +5,7 @@ import { ConflictError, NotFoundError } from "../lib/errors.js";
 
 export async function getAllLevels(req: Request, res: Response) {
   // Récupérer tous les levels en BDD
-    const levels = await prisma.level.findMany();
+  const levels = await prisma.level.findMany();
 
   // Les renvoyer
   res.json(levels);
