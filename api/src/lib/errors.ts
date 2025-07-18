@@ -1,8 +1,10 @@
 export class HttpClientError extends Error {
   status: number;
+  name;
 
   constructor(message: string, { status }: { status: number }) {
     super(message);
+    this.name = this.constructor.name; // Petit bonus pour retrouver le nom de la classe depuis le contructor
     this.status = status;
   }
 }
