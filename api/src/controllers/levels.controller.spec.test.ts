@@ -95,6 +95,6 @@ describe("[POST] /api/levels", () => {
 
     // Assert
     assert.strictEqual(httpResponse.status, 500);
-    assert.deepStrictEqual(body, { status: 500, error: "Unexpected server error" });
+    assert.deepStrictEqual(body, { status: 500, error: "Internal server error" });
   });
 });
