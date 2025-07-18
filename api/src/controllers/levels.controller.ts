@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.js";
-import { NotFoundError } from "../lib/errors.js";
+import { ConflictError, NotFoundError } from "../lib/errors.js";
 
 export async function getAllLevels(req: Request, res: Response) {
   // Récupérer tous les levels en BDD
@@ -22,10 +22,7 @@ export async function createLevel(req: Request, res: Response) {
 
   // Vérifie s'il n'existe pas déjà un level avec le même nom
   const alreadyExistingLevel = await prisma.level.findFirst({ where: { name: data.name } });
-  if (alreadyExistingLevel) {
-    res.status(409).json({ status: 409, error: `Tag name already taken : ${data.name}` });
-    return;
-  }
+  if (alreadyExistingLevel) { throw new ConflictError(`Tag name already taken : ${data.name}`); }
 
   // Insérer en base de données
   const createdLevel = await prisma.level.create({ data });
@@ -53,8 +50,7 @@ export async function updateLevel(req: Request, res: Response) {
   // Vérifier si un level du même nom n'existe pas déjà --> sinon 409
   const alreadyExistingLevel = await prisma.level.findFirst({ where: { name } });
   if (alreadyExistingLevel) {
-    res.status(409).json({ status: 409, error: `Tag name already taken : ${name}` });
-    return;
+    throw new ConflictError(`Tag name already taken : ${name}`);
   }
 
   // Mettre à jour le level en BDD
