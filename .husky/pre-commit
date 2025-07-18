@@ -1,0 +1,4 @@
+# Liste des actions faites avant un commit : 
+
+# Linter l'API
+npm run lint -w api 
