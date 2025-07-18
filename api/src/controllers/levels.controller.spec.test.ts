@@ -59,4 +59,23 @@ describe("[POST] /levels", () => {
     // - body explicatif
     assert.match(body.error, /Tag name already taken/);
   });
+
+  // TODO: déplacer ce test à un endroit agnostique du domaine des levels
+  it("should return a 500 when database is failing", async (t) => {
+    // Arrange
+    // Ecrase le comportement par défaut de prisma.level.create en lui faisant lever une exception grâce à un mock
+    prisma.level.create = t.mock.fn(() => { throw new Error("Database error"); });
+
+    // Act
+    const httpResponse = await fetch("http://localhost:7357/api/levels", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Un level valide" })
+    });
+    const body = await httpResponse.json();
+
+    // Assert
+    assert.strictEqual(httpResponse.status, 500);
+    assert.deepStrictEqual(body, { status: 500, error: "Unexpected server error" });
+  });
 });

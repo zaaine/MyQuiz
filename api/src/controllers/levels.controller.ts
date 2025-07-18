@@ -30,6 +30,6 @@ export async function createLevel(req: Request, res: Response) {
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Unexpected server error" });
+    res.status(500).json({ status: 500, error: "Unexpected server error" });
   }
 }
