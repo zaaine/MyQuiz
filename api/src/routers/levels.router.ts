@@ -5,3 +5,4 @@ export const router = Router();
 
 router.get("/levels", levelsController.getAllLevels);
 router.post("/levels", levelsController.createLevel);
+router.patch("/levels/:id", levelsController.updateLevel);

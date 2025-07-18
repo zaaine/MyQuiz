@@ -32,3 +32,7 @@ export async function createLevel(req: Request, res: Response) {
   // Réponse au client
   res.json(createdLevel);
 }
+
+export async function updateLevel(req: Request, res: Response) {
+  res.json({});
+}
