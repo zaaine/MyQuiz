@@ -2,6 +2,20 @@ import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.js";
 
+export async function getAllLevels(req: Request, res: Response) {
+  try {
+    // Récupérer tous les levels en BDD
+    const levels = await prisma.level.findMany();
+  
+    // Les renvoyer
+    res.json(levels);
+  } catch (error) {
+    // Si la BDD plante : 500
+    console.error(error);
+    res.status(500).json({ status: 500, error: "Unexpected server error" });
+  }
+}
+
 export async function createLevel(req: Request, res: Response) {
   try {
 

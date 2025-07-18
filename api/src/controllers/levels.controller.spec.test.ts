@@ -2,7 +2,26 @@ import { describe, it } from "node:test";
 import { prisma } from "../models/index.js"
 import assert from "node:assert";
 
-describe("[POST] /levels", () => {
+describe("[GET] /api/levels", () => {
+  it("should return all levels from the database", async () => {
+    // Arrange
+    const levels = await prisma.level.createManyAndReturn({ data: [
+      { name: "Level 1" },
+      { name: "Level 2" }
+    ]});
+
+    // Act
+    const httpResponse = await fetch("http://localhost:7357/api/levels");
+    const body = await httpResponse.json();
+    
+    // Assert
+    assert.strictEqual(body.length, levels.length);
+    assert.strictEqual(body[0].name, "Level 1");
+    assert.strictEqual(body[1].name, "Level 2");
+  });
+})
+
+describe("[POST] /api/levels", () => {
   it("should create a level in the databse", async () => {
     // Arrange
     const body = { name: "mon nouveau level" };
