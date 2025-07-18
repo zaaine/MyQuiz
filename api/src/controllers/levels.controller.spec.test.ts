@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { prisma } from "../models/index.js"
+import { prisma } from "../models/index.js";
 import assert from "node:assert";
 
 describe("[GET] /api/levels", () => {
@@ -19,7 +19,7 @@ describe("[GET] /api/levels", () => {
     assert.strictEqual(body[0].name, "Level 1");
     assert.strictEqual(body[1].name, "Level 2");
   });
-})
+});
 
 describe("[POST] /api/levels", () => {
   it("should create a level in the databse", async () => {
@@ -105,7 +105,7 @@ describe("[PATCH] /api/levels/:id", () => {
     const [levelToUpdate] = await prisma.level.createManyAndReturn({ data: [
       { name: "A mettre à jour"}
     ]});
-    const NEW_NAME = "Nouveau nom du niveau"
+    const NEW_NAME = "Nouveau nom du niveau";
 
     // Act
     const httpResponse = await fetch(`http://localhost:7357/api/levels/${levelToUpdate.id}`, {

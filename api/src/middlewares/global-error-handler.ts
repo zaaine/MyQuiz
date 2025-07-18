@@ -2,7 +2,10 @@ import type { NextFunction, Request, Response } from "express";
 import z from "zod";
 import { HttpClientError } from "../lib/errors.js";
 
-export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express et c'est obligatoire
+  
   // Plusieurs façon d'appeler ce middleware :
   // - dans un controlleur en amont, `next(error)`
   // - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
@@ -18,7 +21,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
       .json({
         status: 400,
         error: z.prettifyError(error)
-      })
+      });
     return;
   }
 
