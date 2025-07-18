@@ -12,12 +12,12 @@ export async function getAllLevels(req: Request, res: Response) {
 
 export async function createLevel(req: Request, res: Response) {
   // Valider le body (NEVER TRUST USER INPUT)
-  const createLevelSchema = z.object({
+  const createLevelBodySchema = z.object({
     name: z.string().min(1)
   });
   
   // Si le body ne respect pas, une erreur Zod est levée : le code s'arrête + l'erreur est transmise au global erreur handle pour gestion (400)
-  const data = await createLevelSchema.parseAsync(req.body); 
+  const data = await createLevelBodySchema.parseAsync(req.body); 
 
   // Vérifie s'il n'existe pas déjà un level avec le même nom
   const alreadyExistingLevel = await prisma.level.findFirst({ where: { name: data.name } });
@@ -34,5 +34,43 @@ export async function createLevel(req: Request, res: Response) {
 }
 
 export async function updateLevel(req: Request, res: Response) {
-  res.json({});
+  // Récupérer l'ID de level à mettre à jour
+  const levelId = parseInt(req.params.id)
+  
+  // Valider l'ID (isNaN) --> sinon 400
+  if (isNaN(levelId)) {
+    res.status(400).json({ status : 400, error : "Invalid Id in parameters " })
+    return;
+  }
+  
+  // Valider le body (name string non nulle) --> sinon 400
+  const updateLevelBodySchema = z.object({
+    name: z.string().min(1)
+  });
+  const { name } = await updateLevelBodySchema.parseAsync(req.body);
+
+  // Récupérer le level (par son Id) à mettre à jour en BDD --> sinon 404
+  const foundLevel = await prisma.level.findUnique({ where: { id : levelId } });
+
+  if(!foundLevel){
+    res.status(404).json({ status : 404, error : `Level not found: ${levelId}` });
+  }
+
+  // Vérifier si un level du même nom n'existe pas déjà --> sinon 409
+  const alreadyExistingLevel = await prisma.level.findFirst({ where: { name } });
+  if (alreadyExistingLevel) {
+    res.status(409).json({ status: 409, error: `Tag name already taken : ${name}` });
+    return;
+  }
+
+  // Mettre à jour le level en BDD
+  await prisma.level.update({
+    where : { id :levelId }, 
+    data: { name, updated_at: new Date() } }
+  );
+
+  // Renvoyer le niveau mis à jour (potentiellement aller le récupérer avant)
+  const updatedLevel = await prisma.level.findFirst({ where: { id: levelId } });
+  res.json(updatedLevel);
 }
+
