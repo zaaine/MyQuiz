@@ -15,7 +15,6 @@ describe("[GET] /api/levels", () => {
     const body = await httpResponse.json();
     
     // Assert
-    assert.ok(false);
     assert.strictEqual(body.length, levels.length);
     assert.strictEqual(body[0].name, "Level 1");
     assert.strictEqual(body[1].name, "Level 2");
