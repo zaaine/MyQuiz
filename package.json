@@ -8,18 +8,23 @@
   "scripts": {
     "dev:back": "npm run dev -w api",
     "dev:front": "npm run dev -w client",
-    "db:reset": "npm run db:migrate:reset -w api && npm run db:seed -w api"
+    "db:reset": "npm run db:migrate:reset -w api && npm run db:seed -w api",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/O-clock-Athenes/SC01-oquiz.git"
   },
-  "keywords": ["quiz"],
+  "keywords": [
+    "quiz"
+  ],
   "author": "athenes@oclock.io",
   "license": "ISC",
   "workspaces": [
     "api",
     "client"
-  ]
+  ],
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
 }
-

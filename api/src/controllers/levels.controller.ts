@@ -1,35 +1,66 @@
 import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.js";
+import { ConflictError, NotFoundError } from "../lib/errors.js";
+
+export async function getAllLevels(req: Request, res: Response) {
+  // Récupérer tous les levels en BDD
+  const levels = await prisma.level.findMany();
+
+  // Les renvoyer
+  res.json(levels);
+}
 
 export async function createLevel(req: Request, res: Response) {
-  try {
-
-    // Valider le body (NEVER TRUST USER INPUT)
-    const createLevelSchema = z.object({
-      name: z.string().min(1)
-    });
-    const { data, error } = await createLevelSchema.safeParseAsync(req.body);
-    if (error) {
-      res.status(400).json({ status: 400, error: z.prettifyError(error) }); // Réponse au client
-      return; // Arrêter la fonction
-    }
-
-    // Vérifie s'il n'existe pas déjà un level avec le même nom
-    const alreadyExistingLevel = await prisma.level.findFirst({ where: { name: data.name } });
-    if (alreadyExistingLevel) {
-      res.status(409).json({ status: 409, error: `Tag name already taken : ${data.name}` });
-      return;
-    }
+  // Valider le body (NEVER TRUST USER INPUT)
+  const createLevelBodySchema = z.object({
+    name: z.string().min(1)
+  });
   
-    // Insérer en base de données
-    const createdLevel = await prisma.level.create({ data });
-  
-    // Réponse au client
-    res.json(createdLevel);
+  // Si le body ne respect pas, une erreur Zod est levée : le code s'arrête + l'erreur est transmise au global erreur handle pour gestion (400)
+  const data = await createLevelBodySchema.parseAsync(req.body); 
 
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Unexpected server error" });
-  }
+  // Vérifie s'il n'existe pas déjà un level avec le même nom
+  const alreadyExistingLevel = await prisma.level.findFirst({ where: { name: data.name } });
+  if (alreadyExistingLevel) { throw new ConflictError(`Tag name already taken : ${data.name}`); }
+
+  // Insérer en base de données
+  const createdLevel = await prisma.level.create({ data });
+
+  // Réponse au client
+  res.json(createdLevel);
 }
+
+export async function updateLevel(req: Request, res: Response) {
+  // Récupérer l'ID de level à mettre à jour
+  const levelId = await z.coerce.number().int().min(1).parseAsync(req.params.id);
+  
+  // Valider le body (name string non nulle) --> sinon 400
+  const updateLevelBodySchema = z.object({
+    name: z.string().min(1)
+  });
+  const { name } = await updateLevelBodySchema.parseAsync(req.body);
+
+  // Récupérer le level (par son Id) à mettre à jour en BDD --> sinon 404
+  const foundLevel = await prisma.level.findUnique({ where: { id : levelId } });
+  if (!foundLevel){
+    throw new NotFoundError(`Level not found: ${levelId}`);
+  }
+
+  // Vérifier si un level du même nom n'existe pas déjà --> sinon 409
+  const alreadyExistingLevel = await prisma.level.findFirst({ where: { name } });
+  if (alreadyExistingLevel) {
+    throw new ConflictError(`Tag name already taken : ${name}`);
+  }
+
+  // Mettre à jour le level en BDD
+  await prisma.level.update({
+    where : { id :levelId }, 
+    data: { name, updated_at: new Date() } }
+  );
+
+  // Renvoyer le niveau mis à jour (potentiellement aller le récupérer avant)
+  const updatedLevel = await prisma.level.findFirst({ where: { id: levelId } });
+  res.json(updatedLevel);
+}
+

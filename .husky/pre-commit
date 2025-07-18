@@ -1,0 +1,15 @@
+# Liste des actions faites avant un commit : 
+
+# Linter l'API
+npm run lint -w api 
+
+# Build l'API
+npm run build -w api
+
+# Build le front
+# npm run build -w client
+
+# Lancer les tests (par exemple)
+# npm run test -w client
+# npm run test -w api
+
