@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import z from "zod"
+import z from "zod";
 import { HttpClientError } from "../lib/errors.js";
 
 
