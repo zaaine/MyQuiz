@@ -9,11 +9,12 @@ API base URL :
 
 ## 📚 Quiz views
 
-| Verbe | Chemin                   | Request | Response                  | Description   | Notes                                 | Pages |
-| ----- | ------------------------ | ------- | ------------------------- | ------------- | ------------------------------------- | ----- |
-| GET   | `/quizzes`               | -       | `Array<Quiz+Auteur+Tags>` | Tous les quiz | Query params : `?order=recent&page=5` | Home  |
-| GET   | `/quizzes/:id`           | -       | `Quiz+Auteur,Tags`        | Quiz complet  |                                       | Jouer |
-| GET   | `/quizzes/:id/questions` | -       | `Array<Questions,Choix>`  |               |                                       | Jouer |
+| Verbe | Chemin                   | Request | Response                  | Description     | Notes                                 | Pages         |
+| ----- | ------------------------ | ------- | ------------------------- | --------------- | ------------------------------------- | ------------- |
+| GET   | `/quizzes`               | -       | `Array<Quiz+Auteur+Tags>` | Tous les quiz   | Query params : `?order=recent&page=5` | Tous les quiz |
+| GET   | `/quizzes/recent`        | -       | `Array<Quiz+Auteur+Tags>` | 6 derniers quiz |                                       | Home          |
+| GET   | `/quizzes/:id`           | -       | `Quiz+Auteur,Tags`        | Quiz complet    |                                       | Jouer         |
+| GET   | `/quizzes/:id/questions` | -       | `Array<Questions,Choix>`  |                 |                                       | Jouer         |
 
 Remarque, on aurait le choix : 
 - Option 1 : `GET /quizzes/:id` qui renvoie `Quiz+auteur+tags+questions+choix` (1 seule requête à l'API)

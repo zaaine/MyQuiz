@@ -1,4 +1,4 @@
-# Challenge : Pipeline CI/CD pour le client
+# Challenge SC02E04 - Pipeline CI/CD pour le client
 
 ## Objectif
 

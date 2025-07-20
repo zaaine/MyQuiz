@@ -1,4 +1,4 @@
-# Challenge SC02E02 - Ajout de routes et de tests
+# Challenge SC02E03 - Ajout de routes et de tests
 
 - Lecture 
   - un peu de veille technologique ne fera pas de mal sur les [bonnes pratiques des tests](https://github.com/goldbergyoni/nodejs-testing-best-practices) 
