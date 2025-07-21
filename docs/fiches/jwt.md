@@ -30,11 +30,13 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4
 }
 ```
 
-- **Signature :** garantit l’intégrité et l’authenticité du jeton. Elle est générée en combinant le header et le payload, puis en les signant avec une clé secrète ou une paire de clés privée/publique.
+- **Signature :** garantit l’intégrité et l’authenticité du jeton. Elle est générée en combinant le header et le payload, puis en les signant avec une clé secrète ou une paire de clés privée/publique. Un backend qui reçoit un JWT peut savoir, grâce à au secret, que c'est bien lui qui l'a généré et que le payload n'a pas été falsifié.
 
 ```js
 HMACSHA256(base64UrlEncode(header) + "." + base64UrlEncode(payload), secret)
 ```
+
+
 
 ## Utilisations courantes des JWT
 

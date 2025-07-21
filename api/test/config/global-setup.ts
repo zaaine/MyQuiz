@@ -42,7 +42,7 @@ before(async () => {
   server = app.listen(process.env.PORT);
 
   // Masquer les console.error dans l'environnement de test (TODO: solution temporaire)
-  console.error = () => {};
+  // console.error = () => {};
 });
 
 
