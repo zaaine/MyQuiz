@@ -79,7 +79,25 @@ describe("[POST] /auth/login", () => {
 
     // ASSERT
     assert.strictEqual(httpResponse.status, 200);
-    assert.match(body.token, /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/); // On s'assure d'avoir le token dans le body
+    assert.match(body.accessToken.token, /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/); // On s'assure d'avoir le token dans le body
     assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/); // On s'assure d'avoir le token dans le header set-cookie
+  });
+
+  it("should generate a refresh token when the user authenticate correctly", async () => {
+    // ARRANGE
+    const credentials = { email: EMAIL, password: PASSWORD };
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(credentials)
+    });
+    const body = await httpResponse.json();
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.ok(body.refreshToken.token); // On s'assure d'avoir le token dans le body
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/); // On s'assure d'avoir le token dans le header set-cookie
   });
 });

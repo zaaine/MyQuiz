@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import argon2 from "argon2";
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
@@ -83,6 +84,18 @@ export async function loginUser(req: Request, res: Response) {
   };
   const accessToken = jwt.sign(payload, config.server.jwtSecret, { expiresIn: "1h" });
 
+  // Générer un refresh token : rien d'important à mettre dedans, donc a priori pas besoin d'un JWT
+  const refreshToken = crypto.randomBytes(128).toString("base64"); // une simple chaine de caractère de 128 caractère fera tout à fait l'affaire. 
+  
+  // On retire le token existant de l'utilisateur avant d'en créer un nouveau
+  await prisma.refreshToken.deleteMany({ where: { user_id: user.id }});
+  await prisma.refreshToken.create({ data: {
+    token: refreshToken,
+    user_id: user.id,
+    issued_at: new Date(),
+    expired_at: new Date(new Date().valueOf() + 7 * 24 * 60 * 60 * 1000) // Maintenant + 7 jours
+  }});
+
   // Accrocher le JWT dans le header Set-Cookie
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -90,10 +103,26 @@ export async function loginUser(req: Request, res: Response) {
     secure: false // HTTP
   });
 
+  // Envoyer le refresh token également un cookie
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7j
+    secure: false, // HTTP
+    path: "/api/auth/refresh" // Sécurité : le cookie ne s'enverra (front -> back) uniquement sur cette route, pas les autres routes (limite les transferts de ce cookie)
+  });
+
   // Répondre au client, on place également le JWT dans la réponse
   res.json({
-    token: accessToken,
-    type: "Bearer", // Convention, on informe le client qu'il s'agit d'un "Bearer token" (jeton à "posséder")
-    expiresInMS: 60 * 60 * 1000
+    accessToken: {
+      token: accessToken,
+      type: "Bearer", // Convention, on informe le client qu'il s'agit d'un "Bearer token" (jeton à "posséder")
+      expiresInMS: 60 * 60 * 1000
+    },
+    refreshToken: {
+      token: refreshToken,
+      type: "Bearer",
+      expiresInMS: 7 * 24 * 60 * 60 * 1000
+    }
   });
 }
+
