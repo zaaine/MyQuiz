@@ -1,3 +1,5 @@
+# Fichier à placer dans `.github/workflows`
+
 # Nom du workflow
 name: Push API Docker image to DockerHub
 

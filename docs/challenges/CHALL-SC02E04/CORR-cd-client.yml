@@ -1,3 +1,5 @@
+# Fichier à placer dans `.github/workflows`
+
 # Nom du workflow
 name: Deploy client build on Surge.sh
 
@@ -41,7 +43,7 @@ jobs:
       - name: Build front
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-        run: npm run build -w client && echo ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build -w client
       
       # Installer surge
       - name: Install Surge CLI
