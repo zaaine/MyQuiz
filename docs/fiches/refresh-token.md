@@ -29,9 +29,9 @@ Pourquoi utiliser le mécanisme ?
 
 1. **Expiration de l’access token**
 - Si expiré ➜ le client envoie le **refresh token** à un endpoint spécial (`/auth/refresh`).
-  - si le refresh token est stocké dans un cookie, on paramètre celui-ci pour qu'il ne s'envoie automatiquement que sur cette route, limitant ainsi les attaques potentielles
-- Le serveur valide le refresh token :
-  - ✅ Si valide : envoie un **nouvel access token** (et parfois un nouveau refresh token).
+  - note annexe : si le refresh token est stocké dans un cookie, on paramètre celui-ci pour qu'il ne s'envoie automatiquement que sur cette route, limitant ainsi les attaques potentielles
+- Le serveur valide le refresh token (ie, celui-ci est toujours en base et n'est pas expiré)
+  - ✅ Si valide : envoie un **nouvel access token** (et généralement un nouveau refresh token qui remplace l'ancien, maintenant ainsi la connexion pour quelques jours de plus).
   - ❌ Si invalide : rejet de la requête ➜ l'utilisateur doit se reconnecter.
 
 
