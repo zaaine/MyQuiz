@@ -26,6 +26,7 @@ services:                 # Liste des serveurs (nos conteneurs !)
     environment:
       DATABASE_URL: ${DATABASE_URL}  # On lit directement dans le conteneur (database) puisqu'on est sur le meme network = le port 5432 j'ai accès depuis cet autre conteneur
       PORT: 3000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - ${API_LOCAL_PORT}:3000
     networks:

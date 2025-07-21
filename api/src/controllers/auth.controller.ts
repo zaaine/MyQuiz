@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import z from "zod";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.js";
 import { prisma } from "../models/index.js";
+import { config } from "../../config.js";
 
 export async function registerUser(req: Request, res: Response) {
   // Récupérer le body et le valider avec zod
@@ -80,7 +81,7 @@ export async function loginUser(req: Request, res: Response) {
   const payload = {
     userId: user.id
   };
-  const accessToken = jwt.sign(payload, "mon-super-jwt-secret", { expiresIn: "1h" }); // TODO: déplacer dans une variable d'environnement
+  const accessToken = jwt.sign(payload, config.server.jwtSecret, { expiresIn: "1h" });
 
   // Accrocher le JWT dans le header Set-Cookie
   res.cookie("accessToken", accessToken, {
