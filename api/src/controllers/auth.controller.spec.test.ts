@@ -118,3 +118,57 @@ describe("[POST] /auth/logout", () => {
     assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=FAKE/);;
   });
 });
+
+describe("[POST] /auth/refresh", () => {
+  it("should return a new access token an refresh token", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("2080/01/01") // Celui là a priori il sera valable un p'tit moment
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "refreshToken": refreshToken.token })
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/);
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/);
+  });
+
+  it("should return 401 when the access token is not valid", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("1990/01/01") // Celui là a priori il n'est plus valide
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "refreshToken": refreshToken.token })
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 401);
+  });
+});

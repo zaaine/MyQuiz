@@ -98,6 +98,42 @@ export async function logoutUser(_: Request, res: Response) {
   res.status(204).json({ status: 204, message: "Successfully logged out"});
 }
 
+export async function refreshAccessToken(req: Request, res: Response) {
+  // Récupérer le token dans les cookies ou dans le body
+  const rawToken = req.cookies?.refreshToken || req.body?.refreshToken;
+  if (! rawToken) {
+    throw new UnauthorizedError("Refresh token not provided");
+  }
+
+  // Rechercher le refresh token en base de données, avec son utilisateur associé
+  const existingRefreshToken = await prisma.refreshToken.findFirst({
+    where: { token: rawToken },
+    include: { user: true }
+  });
+  if (! existingRefreshToken) {
+    throw new UnauthorizedError("Invalid refresh token");
+  }
+
+  // Vérifier la validité du token
+  if (existingRefreshToken.expired_at < new Date()) {
+    await prisma.refreshToken.delete({ where: { id: existingRefreshToken.id } }); // On le supprime au passage
+    throw new UnauthorizedError("Expired refresh token");
+  }
+
+  // Générer les tokens d'authentification
+  const { accessToken, refreshToken } = generateAuthenticationTokens(existingRefreshToken.user);
+
+  // On retire le token existant de l'utilisateur avant d'en créer un nouveau
+  await replaceRefreshTokenInDatabase(refreshToken, existingRefreshToken.user);
+  
+  // Ajouter les tokens aux cookies (via headers)
+  setAccessTokenCookie(res, accessToken);
+  setRefreshTokenCookie(res, refreshToken);
+
+  // Répondre au client, on place également le JWT dans la réponse
+  res.json({ accessToken, refreshToken });
+}
+
 function generateAuthenticationTokens(user: User) {
   // Ce qu'on ajoute dans le payload, pas d'information personnelle (RGPD)
   const payload = {
