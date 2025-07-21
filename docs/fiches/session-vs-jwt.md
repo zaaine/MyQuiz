@@ -17,8 +17,8 @@
 
 **Stateless** = 
 - les données de connexion sont encapsulées directement dans un **token signé** envoyé au client après authentification. 
-- À chaque requête, le client envoie ce token (dans l'en-tête `Authorization` ou via les cookies). 
-- Le backend vérifie la signature et décode le token localement, sans accès à un store, pour identifier l'utilisateur et répondre.
+- à chaque requête, le client envoie ce token (dans l'en-tête `Authorization` ou via les cookies). 
+- le backend vérifie la signature et décode le token localement, sans accès à un store, pour identifier l'utilisateur et répondre.
 
 ## Connexion avec session (`stateful`)
 
@@ -53,13 +53,14 @@ import session from "express-session";
 // - rajoute une session côté serveur (ici RAM) avec une `sessionId` transmise au client via un cookie HttpOnly
 // - rajoute les données de la session dans `req.session` pour chaque requête suivante
 app.use(session({
-  secret: 'une-clé-secrète', // Stocker dans l'env
+  secret: 'une-clé-secrète', // Stocker dans l'env, pour générer un sessionID sécurisé
   cookie: {
-    httpOnly: true, // cookie non lisible depuis le code front
+    httpOnly: true, // cookie non lisible depuis le code front (document.cookies === undefined)
     secure: true, // pour HTTPS
     maxAge: 60 * 60 * 1000, // 1h
     sameSite: "strict" // limiter les attaques CSRF lorsque le client et le backend sont sur le même domaine
-  }
+  },
+  store: "..." // choix du stockage (RAM, Redis, autres)
 }));
 
 // Connexion
@@ -68,7 +69,7 @@ app.post("/login", (req, res) => {
   // ...
 
   // Stocker l'utilisateur en session ==> si la session contient l'ID d'un utilisateur, la requête est authentifiée
-  req.session.userId = user.id;
+  req.session.userId = user.id; // on peut également stocker toutes les données de l'utilisateur
 });
 
 // Route protégée
@@ -150,6 +151,10 @@ app.use((req, res, next) => {
 
   // L'ajouter à req pour faciliter le travail des middlewares suivants
   req.user = { userId, roles };
+
+  // Bonus : très souvent, on récupère également en BDD les données de l'utilisateur pour l'accrocher à Req
+  // Mais alors, notre connexion n'est plus vraiment stateless ==> on perd l'intérêt du JWT, autant utiliser directement les sessions
+
   next();
 });
 
@@ -160,7 +165,6 @@ app.get("/me", authenticateJWT, (req, res) => {
   res.json({ userId: req.user.userId, roles: req.user.roles });
 });
 ```
-
 
 ## En savoir plus 
 

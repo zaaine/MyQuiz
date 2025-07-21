@@ -75,7 +75,7 @@ L’utilisateur s’authentifie via un **provider tiers** (Google, Facebook, Git
 
 ### ✅ Principe :
 
-Ajoute une couche après le mot de passe : code SMS, email, ou application (TOTP).
+Ajoute une couche après le mot de passe : code SMS, email, ou application (TOTP = Time based One Time Password). (ex: Duomobile)
 
 ### ✅ Avantages :
 
@@ -141,11 +141,11 @@ Utilise empreinte digitale, reconnaissance faciale, etc., souvent via WebAuthn.
 
 ## 📊 Comparatif synthétique
 
-| Méthode              | Sécurité     | UX                | Complexité | Idéal pour                              |
-| -------------------- | ------------ | ----------------- | ---------- | --------------------------------------- |
+| Méthode              | Sécurité      | UX                 | Complexité  | Idéal pour                              |
+| -------------------- | ------------- | ------------------ | ----------- | --------------------------------------- |
 | Mot de passe         | 🟠 Moyen     | 🟢 Facile         | 🟢 Faible  | Sites classiques, MVP                   |
 | JWT / Token          | 🟢 Bon       | 🟢 Facile         | 🟠 Moyenne | API REST, apps frontend séparé          |
-| OAuth2 / OpenID      | 🟢 Bon       | 🟢 Facile         | 🔴 Haute   | Apps sociales, pro (SSO)                |
+| OAuth2 / OpenID      | 🟢 Bon       | 🟢 Facile         | 🟠 Moyenne | Apps sociales, pro (SSO)                |
 | 2FA / MFA            | 🟢 Très bon  | 🔴 Plus difficile | 🟠 Moyenne | App bancaires, admin, données sensibles |
 | Magic Link           | 🟠 Moyen     | 🟢 Très bon       | 🟠 Moyenne | Apps mobiles, SaaS                      |
 | Biométrie / WebAuthn | 🟢 Excellent | 🟢 Fluide         | 🔴 Haute   | Apps modernes, fintech, SSO entreprises |

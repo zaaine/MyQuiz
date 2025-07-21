@@ -13,6 +13,10 @@
 - **Access Token** : quelques minutes à 1 heure *(ex : 15 min)*
 - **Refresh Token** : plusieurs jours/semaines *(ex : 7 jours)*
 
+Pourquoi utiliser le mécanisme ? 
+- il n'est pas possible d'invalider un access token JWT. Donc on limite sa durée d'utilisation.
+- en revanche il est possible d'invalider un refresh token (car stocké en BDD).
+
 ## 🔁 Fonctionnement
 
 1. **Authentification initiale**
@@ -33,12 +37,12 @@
 
 ## 🔒 Sécurité
 
-| Élément | Recommandations |
-|--------|-----------------|
-| **Access Token** | Stocké temporairement (ex : mémoire ou cookie ou `sessionStorage`). |
-| **Refresh Token** | Plus sensible ➜ stocké de manière sécurisée (ex : `HttpOnly cookie`). |
-| **Chiffrement** | JWT pour l'access token. Jeton en BDD pour le refresh token |
-| **Révocation** | Prévoir un mécanisme pour invalider un refresh token (logout, vol, etc.). |
+| Élément           | Recommandations                                                           |
+| ----------------- | ------------------------------------------------------------------------- |
+| **Access Token**  | Stocké temporairement (ex : `mémoire` ou `sessionStorage` ou `cookie`).   |
+| **Refresh Token** | Plus sensible ➜ stocké de manière sécurisée (ex : `HttpOnly cookie`).    |
+| **Chiffrement**   | JWT pour l'access token. Jeton en BDD pour le refresh token               |
+| **Révocation**    | Prévoir un mécanisme pour invalider un refresh token (logout, vol, etc.). |
 
 
 ## ✅ Bonnes pratiques
@@ -47,3 +51,6 @@
 - Protéger le endpoint `/auth/refresh` contre les attaques (rate limiting, IP filtering…).
 - Associer les tokens à un identifiant d’appareil ou de session.
 - En cas de compromission, invalider tous les refresh tokens liés à l’utilisateur.
+
+Bilan : 
+- l'approche refresh-token est stateless mais hybride
