@@ -6,6 +6,7 @@ import z from "zod";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.js";
 import { prisma } from "../models/index.js";
 import { config } from "../../config.js";
+import { User } from "@prisma/client";
 
 export async function registerUser(req: Request, res: Response) {
   // Récupérer le body et le valider avec zod
@@ -76,54 +77,35 @@ export async function loginUser(req: Request, res: Response) {
     throw new UnauthorizedError("Email and password do not match");
   }
 
-  // Gérer un token JWT (avec un payload)
-  // - userId
-  // - vérifier si par défaut on a la date d'expiration dans le payload
-  const payload = {
-    userId: user.id
-  };
-  const accessToken = jwt.sign(payload, config.server.jwtSecret, { expiresIn: "1h" });
+  // Générer les tokens d'authentification
+  const { accessToken, refreshToken } = generateAuthenticationTokens(user);
 
-  // Générer un refresh token : rien d'important à mettre dedans, donc a priori pas besoin d'un JWT
-  const refreshToken = crypto.randomBytes(128).toString("base64"); // une simple chaine de caractère de 128 caractère fera tout à fait l'affaire. 
-  
   // On retire le token existant de l'utilisateur avant d'en créer un nouveau
   await prisma.refreshToken.deleteMany({ where: { user_id: user.id }});
   await prisma.refreshToken.create({ data: {
-    token: refreshToken,
+    token: refreshToken.token,
     user_id: user.id,
     issued_at: new Date(),
-    expired_at: new Date(new Date().valueOf() + 7 * 24 * 60 * 60 * 1000) // Maintenant + 7 jours
+    expired_at: new Date(new Date().valueOf() + refreshToken.expiresInMS)
   }});
 
   // Accrocher le JWT dans le header Set-Cookie
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
-    maxAge: 60 * 60 * 1000, // 1h
+    maxAge: accessToken.expiresInMS, // 1h
     secure: false // HTTP
   });
 
   // Envoyer le refresh token également un cookie
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7j
+    maxAge: refreshToken.expiresInMS, // 7j
     secure: false, // HTTP
-    path: "/api/auth/refresh" // Sécurité : le cookie ne s'enverra (front -> back) uniquement sur cette route, pas les autres routes (limite les transferts de ce cookie)
+    path: "/api/auth/refresh" // Sécurité : le cookie s'enverra (front -> back) uniquement via cette route, pas les autres routes (limite les transferts de ce cookie)
   });
 
   // Répondre au client, on place également le JWT dans la réponse
-  res.json({
-    accessToken: {
-      token: accessToken,
-      type: "Bearer", // Convention, on informe le client qu'il s'agit d'un "Bearer token" (jeton à "posséder")
-      expiresInMS: 60 * 60 * 1000
-    },
-    refreshToken: {
-      token: refreshToken,
-      type: "Bearer",
-      expiresInMS: 7 * 24 * 60 * 60 * 1000
-    }
-  });
+  res.json({ accessToken, refreshToken });
 }
 
 export async function logoutUser(_: Request, res: Response) {
@@ -131,4 +113,30 @@ export async function logoutUser(_: Request, res: Response) {
   res.cookie("accessToken", randomStringToUnsetCookieValueOnClient);
   res.cookie("refreshToken", randomStringToUnsetCookieValueOnClient);
   res.status(204).json({ status: 204, message: "Successfully logged out"});
+}
+
+function generateAuthenticationTokens(user: User) {
+  // Ce qu'on ajoute dans le payload, pas d'information personnelle (RGPD)
+  const payload = {
+    id: user.id
+  };
+  
+  // Génération d'un l'accès token
+  const accessToken = jwt.sign(payload, config.server.jwtSecret, { expiresIn: "1h" }); // un JWT signé contenant des informations utiles (userId notamment)
+
+  // Génération d'un refresh token
+  const refreshToken = crypto.randomBytes(128).toString("base64"); // une simple chaine de caractère de 128 caractères fera tout à fait l'affaire. 
+
+  return {
+    accessToken: {
+      token: accessToken,
+      type: "Bearer",
+      expiresInMS: 1 * 60 * 60 * 1000 // 1h
+    },
+    refreshToken: {
+      token: refreshToken,
+      type: "Bearer",
+      expiresInMS: 7 * 24 * 60 * 60 * 1000 // 7j
+    }
+  };
 }
