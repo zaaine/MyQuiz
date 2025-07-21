@@ -172,3 +172,23 @@ describe("[POST] /auth/refresh", () => {
     assert.strictEqual(httpResponse.status, 401);
   });
 });
+
+describe("[GET] /auth/me", () => {
+  it("should return the authenticated user when the provided access token is valid", async () => {
+    // == ARRANGE ==
+    // Générer un utilisateur
+    // Générer un accessToken valide pour cet utilisateur
+
+    // == ACT ==
+    // GET `/auth/me` avec headers "Authorization: Bearer XXXX"
+
+    // == ASSERT ==
+    // S'assurer des champs récupérés
+  });
+
+  it("should return a 401 when the access token is not provided", async () => {
+    // == ACT ==
+
+    // == ASSERT ==
+  });
+});

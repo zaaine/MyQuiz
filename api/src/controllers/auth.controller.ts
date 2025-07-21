@@ -134,6 +134,20 @@ export async function refreshAccessToken(req: Request, res: Response) {
   res.json({ accessToken, refreshToken });
 }
 
+export async function getAuthenticatedUser(req: Request, res: Response) {
+  // Récupérer le token via le cookie `accessToken=XXXXX` ou via le header `Authorization: Bearer XXXXX`
+  // Si pas de token : 401
+
+  // Valider et décoder le token, et récupérer son payload
+  // Si invalide : 401
+
+  // Récupérer l'utilisteur en BDD (sans son MDP)
+  // Si pas d'utilisateur : 401
+
+  // Renvoie des données controlées
+  res.json({});
+}
+
 function generateAuthenticationTokens(user: User) {
   // Ce qu'on ajoute dans le payload, pas d'information personnelle (RGPD)
   const payload = {
