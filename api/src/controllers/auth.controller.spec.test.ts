@@ -101,3 +101,20 @@ describe("[POST] /auth/login", () => {
     assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/); // On s'assure d'avoir le token dans le header set-cookie
   });
 });
+
+describe("[POST] /auth/logout", () => {
+  it("should return a 204 status and new cookies to unset existing ones", async () => {
+    // ARRANGE
+    it.mock.method(Math, 'random', () => "FAKE");
+    
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/logout", {
+      method: "POST"
+    });
+    
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 204);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=FAKE/);;
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=FAKE/);;
+  });
+});

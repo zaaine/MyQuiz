@@ -126,3 +126,9 @@ export async function loginUser(req: Request, res: Response) {
   });
 }
 
+export async function logoutUser(_: Request, res: Response) {
+  const randomStringToUnsetCookieValueOnClient = Math.random().toString();
+  res.cookie("accessToken", randomStringToUnsetCookieValueOnClient);
+  res.cookie("refreshToken", randomStringToUnsetCookieValueOnClient);
+  res.status(204).json({ status: 204, message: "Successfully logged out"});
+}
