@@ -79,7 +79,7 @@ Notes :
 | GET    | `/levels/:id` | -        | `{level, question_ids[]}`      | Infos d’un niveau   |                                             | Jouer |
 | POST   | `/levels`     | `{name}` | -                              | Créer un niveau     | S'assurer que le nom est unique             | Admin |
 | PATCH  | `/levels/:id` | `{name}` | -                              | Modifier un niveau  | S'assurer que le nom est unique             | Admin |
-| DELETE | `/levels`     | -        | -                              | Supprimer un niveau | Uniquement s’il n’est lié à aucune question | Admin |
+| DELETE | `/levels/:id` | -        | -                              | Supprimer un niveau | Uniquement s’il n’est lié à aucune question | Admin |
 
 ## 🏷️ Thèmes (Tags)
 
@@ -89,5 +89,5 @@ Notes :
 | GET    | `/tags/:id` | -               | `{tag, quizzes: Array<{id, name}>}`        | Infos d’un thème   | -     | Thèmes  |
 | POST   | `/tags`     | `{name, color}` | -                                          | Créer un thème     | -     | Admin   |
 | PATCH  | `/tags/:id` | `{name, color}` | -                                          | Modifier un thème  | -     | Admin   |
-| DELETE | `/tags`     | -               | -                                          | Supprimer un thème | -     | Admin   |
+| DELETE | `/tags/:id` | -               | -                                          | Supprimer un thème | -     | Admin   |
 
