@@ -1,6 +1,7 @@
 import assert from "node:assert";
+import argon2 from "argon2";
 import { prisma } from "../models/index.js";
-import { describe, it } from "node:test";
+import { beforeEach, describe, it } from "node:test";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
@@ -46,5 +47,39 @@ describe("[POST] /auth/register", () => {
     assert.strictEqual(returnedUser.lastname, USER.lastname);
     assert.strictEqual(returnedUser.email, USER.email);
     assert.ok(returnedUser.password === undefined);
+  });
+});
+
+
+describe("[POST] /auth/login", () => {
+  const EMAIL = "john@doe.io";
+  const PASSWORD = "password";
+
+  // Avant chaque test, pour alléger la partie ARRANGE de chaque test, on exécute ce bloc
+  beforeEach(async () => {
+    await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: EMAIL,
+      password: await argon2.hash(PASSWORD)
+    } });
+  });
+
+  it("should generate a JWT when the user authenticate correctly", async () => {
+    // ARRANGE
+    const credentials = { email: EMAIL, password: PASSWORD };
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(credentials)
+    });
+    const body = await httpResponse.json();
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.match(body.token, /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/); // On s'assure d'avoir le token dans le body
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/); // On s'assure d'avoir le token dans le header set-cookie
   });
 });
