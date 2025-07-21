@@ -14,6 +14,18 @@ export class BadRequestError extends HttpClientError {
   }
 }
 
+export class UnauthorizedError extends HttpClientError {
+  constructor(message: string) {
+    super(message, { status: 401 });
+  }
+}
+
+export class ForbiddenError extends HttpClientError {
+  constructor(message: string) {
+    super(message, { status: 403 });
+  }
+}
+
 export class NotFoundError extends HttpClientError {
   constructor(message: string) {
     super(message, { status: 404 });
