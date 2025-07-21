@@ -81,28 +81,11 @@ export async function loginUser(req: Request, res: Response) {
   const { accessToken, refreshToken } = generateAuthenticationTokens(user);
 
   // On retire le token existant de l'utilisateur avant d'en créer un nouveau
-  await prisma.refreshToken.deleteMany({ where: { user_id: user.id }});
-  await prisma.refreshToken.create({ data: {
-    token: refreshToken.token,
-    user_id: user.id,
-    issued_at: new Date(),
-    expired_at: new Date(new Date().valueOf() + refreshToken.expiresInMS)
-  }});
-
-  // Accrocher le JWT dans le header Set-Cookie
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    maxAge: accessToken.expiresInMS, // 1h
-    secure: false // HTTP
-  });
-
-  // Envoyer le refresh token également un cookie
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    maxAge: refreshToken.expiresInMS, // 7j
-    secure: false, // HTTP
-    path: "/api/auth/refresh" // Sécurité : le cookie s'enverra (front -> back) uniquement via cette route, pas les autres routes (limite les transferts de ce cookie)
-  });
+  await replaceRefreshTokenInDatabase(refreshToken, user);
+  
+  // Ajouter les tokens aux cookies (via headers)
+  setAccessTokenCookie(res, accessToken);
+  setRefreshTokenCookie(res, refreshToken);
 
   // Répondre au client, on place également le JWT dans la réponse
   res.json({ accessToken, refreshToken });
@@ -139,4 +122,37 @@ function generateAuthenticationTokens(user: User) {
       expiresInMS: 7 * 24 * 60 * 60 * 1000 // 7j
     }
   };
+}
+
+interface Token {
+  token: string;
+  type: string;
+  expiresInMS: number;
+}
+
+async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
+  await prisma.refreshToken.deleteMany({ where: { user_id: user.id }});
+  await prisma.refreshToken.create({ data: {
+    token: refreshToken.token,
+    user_id: user.id,
+    issued_at: new Date(),
+    expired_at: new Date(new Date().valueOf() + refreshToken.expiresInMS)
+  }});
+}
+
+function setAccessTokenCookie(res: Response, accessToken: Token) {
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    maxAge: accessToken.expiresInMS, // 1h
+    secure: false // HTTP
+  });
+}
+
+function setRefreshTokenCookie(res: Response, refreshToken: Token) {
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    maxAge: refreshToken.expiresInMS, // 7j
+    secure: false, // HTTP
+    path: "/api/auth/refresh" // Sécurité : le cookie s'enverra (front -> back) uniquement via cette route, pas les autres routes (limite les transferts de ce cookie)
+  });
 }
