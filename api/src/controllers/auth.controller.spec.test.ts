@@ -171,6 +171,33 @@ describe("[POST] /auth/refresh", () => {
     // ASSERT
     assert.strictEqual(httpResponse.status, 401);
   });
+
+  it("should return a new access token an refresh token when the refresh token is provided in cookies", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("2080/01/01") // Celui là a priori il sera valable un p'tit moment
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Cookie": `refreshToken=${refreshToken.token}` },
+      credentials: "include"
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/);
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/);
+  });
 });
 
 describe("[GET] /auth/me", () => {
