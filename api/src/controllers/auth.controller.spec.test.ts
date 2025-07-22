@@ -1,8 +1,10 @@
 import assert from "node:assert";
 import argon2 from "argon2";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { beforeEach, describe, it } from "node:test";
 import { prisma } from "../models/index.js";
 import { generateAuthenticationTokens } from "../lib/tokens.js";
+import { User } from "@prisma/client";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
@@ -55,10 +57,11 @@ describe("[POST] /auth/register", () => {
 describe("[POST] /auth/login", () => {
   const EMAIL = "john@doe.io";
   const PASSWORD = "password";
+  let user: User;
 
   // Avant chaque test, pour alléger la partie ARRANGE de chaque test, on exécute ce bloc
   beforeEach(async () => {
-    await prisma.user.create({ data: {
+    user = await prisma.user.create({ data: {
       firstname: "John",
       lastname: "Doe",
       email: EMAIL,
@@ -100,6 +103,25 @@ describe("[POST] /auth/login", () => {
     assert.strictEqual(httpResponse.status, 200);
     assert.ok(body.refreshToken.token); // On s'assure d'avoir le token dans le body
     assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/); // On s'assure d'avoir le token dans le header set-cookie
+  });
+
+  it("should generate a JWT with useful information about the user", async () => {
+    // ARRANGE
+    const credentials = { email: EMAIL, password: PASSWORD };
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(credentials)
+    });
+    const body = await httpResponse.json();
+
+    // ASSERT
+    const token = body.accessToken.token;
+    const payload = jwt.decode(token) as JwtPayload;
+    assert.strictEqual(payload.userId, user.id);
+    assert.strictEqual(payload.role, user.role);
   });
 });
 

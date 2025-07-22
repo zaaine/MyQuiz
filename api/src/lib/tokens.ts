@@ -6,7 +6,8 @@ import { config } from "../../config.js";
 export function generateAuthenticationTokens(user: User) {
   // Ce qu'on ajoute dans le payload, pas d'information personnelle (RGPD)
   const payload = {
-    userId: user.id
+    userId: user.id,
+    role: user.role
   };
   
   // Génération d'un l'accès token
