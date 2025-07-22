@@ -1,7 +1,8 @@
 import assert from "node:assert";
 import argon2 from "argon2";
-import { prisma } from "../models/index.js";
 import { beforeEach, describe, it } from "node:test";
+import { prisma } from "../models/index.js";
+import { generateAuthenticationTokens } from "../lib/tokens.js";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
@@ -204,18 +205,34 @@ describe("[GET] /auth/me", () => {
   it("should return the authenticated user when the provided access token is valid", async () => {
     // == ARRANGE ==
     // Générer un utilisateur
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
     // Générer un accessToken valide pour cet utilisateur
+    const { accessToken } = generateAuthenticationTokens(user);
 
     // == ACT ==
     // GET `/auth/me` avec headers "Authorization: Bearer XXXX"
+    const httpResponse = await fetch(`http://localhost:7357/api/auth/me`, {
+      headers: { "Authorization": `Bearer ${accessToken.token}` }
+    });
+    const loggedUser = await httpResponse.json();
 
     // == ASSERT ==
     // S'assurer des champs récupérés
+    assert.strictEqual(httpResponse.status, 200);
+    assert.strictEqual(loggedUser.id, user.id);
+    assert.strictEqual(loggedUser.password, undefined);
   });
 
   it("should return a 401 when the access token is not provided", async () => {
     // == ACT ==
+    const httpResponse = await fetch(`http://localhost:7357/api/auth/me`);
 
     // == ASSERT ==
+    assert.strictEqual(httpResponse.status, 401);
   });
 });

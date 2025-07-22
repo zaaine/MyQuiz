@@ -1,12 +1,12 @@
-import crypto from "node:crypto";
 import argon2 from "argon2";
 import type { Request, Response } from "express";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import z from "zod";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.js";
 import { prisma } from "../models/index.js";
 import { config } from "../../config.js";
 import { User } from "@prisma/client";
+import { generateAuthenticationTokens } from "../lib/tokens.js";
 
 export async function registerUser(req: Request, res: Response) {
   // Récupérer le body et le valider avec zod
@@ -136,42 +136,45 @@ export async function refreshAccessToken(req: Request, res: Response) {
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
   // Récupérer le token via le cookie `accessToken=XXXXX` ou via le header `Authorization: Bearer XXXXX`
-  // Si pas de token : 401
+  const accessToken = extractAccessToken(req);
 
   // Valider et décoder le token, et récupérer son payload
-  // Si invalide : 401
+  const { userId } = verifyAndDecodeJWT(accessToken);
 
   // Récupérer l'utilisteur en BDD (sans son MDP)
-  // Si pas d'utilisateur : 401
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    omit: { password: true }
+  });
+  if (! user) { throw new UnauthorizedError("JWT payload does not match any user"); }
 
   // Renvoie des données controlées
-  res.json({});
+  res.json(user);
 }
 
-function generateAuthenticationTokens(user: User) {
-  // Ce qu'on ajoute dans le payload, pas d'information personnelle (RGPD)
-  const payload = {
-    id: user.id
-  };
-  
-  // Génération d'un l'accès token
-  const accessToken = jwt.sign(payload, config.server.jwtSecret, { expiresIn: "1h" }); // un JWT signé contenant des informations utiles (userId notamment)
+function extractAccessToken(req: Request): string {
+  if (typeof req.cookies?.accessToken === "string") {
+    return req.cookies.accessToken;
+  }
 
-  // Génération d'un refresh token
-  const refreshToken = crypto.randomBytes(128).toString("base64"); // une simple chaine de caractère de 128 caractères fera tout à fait l'affaire. 
+  if (typeof req.headers?.authorization === "string") {
+    return req.headers.authorization.split(" ")[1];
+  }
 
-  return {
-    accessToken: {
-      token: accessToken,
-      type: "Bearer",
-      expiresInMS: 1 * 60 * 60 * 1000 // 1h
-    },
-    refreshToken: {
-      token: refreshToken,
-      type: "Bearer",
-      expiresInMS: 7 * 24 * 60 * 60 * 1000 // 7j
-    }
-  };
+  // S'il n'y a pas d'accessToken (ni dans les cookies, ni dans les headers)
+  // Alors, on throw une erreur Unauthrorized qui remonte à notre global-error-handler
+  // Qui s'occupe de renvoyer une 401
+  throw new UnauthorizedError("Access Token not provided");
+}
+
+function verifyAndDecodeJWT(accessToken: string): JwtPayload {
+  try {
+    const payload = jwt.verify(accessToken, config.server.jwtSecret) as JwtPayload;
+    return payload;
+  } catch (error) {
+    console.error(error);
+    throw new UnauthorizedError("Invalid or expired access token");
+  }
 }
 
 interface Token {
