@@ -68,4 +68,20 @@ describe("[GET] /api/users", () => {
     // Assert
     assert.strictEqual(users.length, NB_OF_REQUESTED_USERS);
   });
+
+  it("should reject the request if the requester is not an admin", async () => {
+    // ARRANGE
+    const userThatIsNotAdmin = await prisma.user.create({ data: {
+      firstname: "John", lastname: "Doe", email: "john@oclock.io", password: "123456", role: "member"
+    }}); // Créer un utilisateur qui n'a pas les droits sur la route
+    const httpRequester = await getAxiosRequester(userThatIsNotAdmin);
+    
+    // ACT
+    const httpResponse = await httpRequester.get("/users", { validateStatus: () => true });
+    // Normalement, axios lève une exception lorsque le status est >= 4XX
+    // Ici, avec le validateStatus(), on empeche cette exception d'être levée pour faciliter la lecture du test
+    
+    // ASSERT
+    assert.strictEqual(httpResponse.data.status, 403);
+  });
 });
