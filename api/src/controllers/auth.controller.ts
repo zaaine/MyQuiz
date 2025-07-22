@@ -194,7 +194,7 @@ function setAccessTokenCookie(res: Response, accessToken: Token) {
   res.cookie("accessToken", accessToken.token, {
     httpOnly: true,
     maxAge: accessToken.expiresInMS, // 1h
-    secure: false // HTTP
+    secure: config.server.secure // HTTP ou HTTPS
   });
 }
 
@@ -202,7 +202,7 @@ function setRefreshTokenCookie(res: Response, refreshToken: Token) {
   res.cookie("refreshToken", refreshToken.token, {
     httpOnly: true,
     maxAge: refreshToken.expiresInMS, // 7j
-    secure: false, // HTTP
+    secure: config.server.secure, // HTTP ou HTTPS
     path: "/api/auth/refresh" // Sécurité : le cookie s'enverra (front -> back) uniquement via cette route, pas les autres routes (limite les transferts de ce cookie)
   });
 }
