@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.js";
 import assert from "node:assert";
+import { getAxiosRequester } from "../../test/index.js";
 
 describe("[GET] /api/levels", () => {
   it("should return all levels from the database", async () => {
@@ -11,8 +12,8 @@ describe("[GET] /api/levels", () => {
     ]});
 
     // Act
-    const httpResponse = await fetch("http://localhost:7357/api/levels");
-    const body = await httpResponse.json();
+    const httpRequester = await getAxiosRequester();
+    const { data: body } = await httpRequester.get("/levels");
     
     // Assert
     assert.strictEqual(body.length, levels.length);
@@ -27,11 +28,8 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    await fetch("http://localhost:7357/api/levels", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }); // Idée : installer axios, dont la syntaxe est plus agréable
+    const httpRequester = await getAxiosRequester();
+    await httpRequester.post("/levels", body);
 
     // Assert
     const createdLevel = await prisma.level.findFirst({ where: { name: "mon nouveau level" }});
@@ -43,12 +41,8 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    const httpReponse = await fetch("http://localhost:7357/api/levels", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    const createdLevel = await httpReponse.json();
+    const httpRequester = await getAxiosRequester();
+    const { data: createdLevel } = await httpRequester.post("/levels", body);
 
     // Assert
     assert.ok(createdLevel.id);
@@ -64,60 +58,50 @@ describe("[POST] /api/levels", () => {
     await prisma.level.create({ data: { name: NAME } });
 
     // Act
-    // - tenter de creer le même 
-    const httpReponse = await fetch("http://localhost:7357/api/levels", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: NAME })
-    });
-    const body = await httpReponse.json();
+    // - tenter de creer le même
+    const httpRequester = await getAxiosRequester();
+    const { data: body } = await httpRequester.post("/levels", { name: NAME }, { validateStatus: () => true });
 
     // Assert
     // - 409
-    assert.strictEqual(httpReponse.status, 409);
+    assert.strictEqual(body.status, 409);
     // - body explicatif
     assert.match(body.error, /Tag name already taken/);
   });
 
   // TODO: déplacer ce test à un endroit agnostique du domaine des levels
-  it("should return a 500 when database is failing", async (t) => {
+  it("should return a 500 when database is failing", async () => {
     // Arrange
     // Ecrase le comportement par défaut de prisma.level.create en lui faisant lever une exception grâce à un mock
-    prisma.level.create = t.mock.fn(() => { throw new Error("Database error"); });
+    const safePrismaLevelCreate = prisma.level.create;
+    prisma.level.create = () => { throw new Error("Database error"); };
 
     // Act
-    const httpResponse = await fetch("http://localhost:7357/api/levels", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Un level valide" })
-    });
-    const body = await httpResponse.json();
+    const httpRequester = await getAxiosRequester();
+    const httpResponse = await httpRequester.post("/levels", { name: "Un level valide" }, { validateStatus: () => true });
 
     // Assert
     assert.strictEqual(httpResponse.status, 500);
-    assert.deepStrictEqual(body, { status: 500, error: "Internal server error" });
+    assert.deepStrictEqual(httpResponse.data, { status: 500, error: "Internal server error" });
+
+    // Clean up (j'ai pas trouvé mieux)
+    prisma.level.create = safePrismaLevelCreate;
   });
 });
 
 describe("[PATCH] /api/levels/:id", () => {
   it("should update the level name in the database", async () => {
     // Arrange
-    const [levelToUpdate] = await prisma.level.createManyAndReturn({ data: [
-      { name: "A mettre à jour"}
-    ]});
+    const levelToUpdate = await prisma.level.create({ data:  { name: "A mettre à jour"} });
     const NEW_NAME = "Nouveau nom du niveau";
 
     // Act
-    const httpResponse = await fetch(`http://localhost:7357/api/levels/${levelToUpdate.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: NEW_NAME })
-    });
-    const updatedLevel = await httpResponse.json();
+    const httpRequester = await getAxiosRequester();
+    const httpResponse = await httpRequester.patch(`/levels/${levelToUpdate.id}`, { name: NEW_NAME });
 
     // Assert
     assert.strictEqual(httpResponse.status, 200);
-    assert.strictEqual(updatedLevel.name, NEW_NAME);
-    assert.notEqual(updatedLevel.created_at, updatedLevel.updated_at);
+    assert.strictEqual(httpResponse.data.name, NEW_NAME);
+    assert.notEqual(httpResponse.data.created_at, levelToUpdate.updated_at);
   });
 });

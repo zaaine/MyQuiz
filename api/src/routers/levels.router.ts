@@ -1,8 +1,9 @@
 import { Router } from "express";
 import * as levelsController from "../controllers/levels.controller.js";
+import { checkRoles } from "../middlewares/access-control.middleware.js";
 
 export const router = Router();
 
-router.get("/levels", levelsController.getAllLevels);
-router.post("/levels", levelsController.createLevel);
-router.patch("/levels/:id", levelsController.updateLevel);
+router.get("/levels", checkRoles(["member", "author", "admin"]),levelsController.getAllLevels);
+router.post("/levels", checkRoles(["admin"]), levelsController.createLevel);
+router.patch("/levels/:id", checkRoles(["admin"]), levelsController.updateLevel);
