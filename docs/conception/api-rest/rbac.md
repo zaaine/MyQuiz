@@ -54,7 +54,7 @@ Un auteur peut voir toutes les tentatives d'un quiz s'il en est le créateur
 | ----- | --------------------- | -------- | ------ | ------ | ----- |
 | GET   | `/users`              | no       | no     | no     | yes   |
 | GET   | `/users/:id/profile`  | no       | yes    | yes    | yes   |
-| GET   | `/users/:id/attempts` | no       | no     | self*  | yes   |
+| GET   | `/users/:id/attempts` | no       | self*  | self*  | yes   |
 
 `*` = Un auteur peut voir les tentatives que les utilisateurs ont effectuées sur ses quiz (et uniquement les quiz dont il est l'auteur).
 
@@ -80,5 +80,4 @@ Un auteur peut voir toutes les tentatives d'un quiz s'il en est le créateur
 | DELETE | `/tags/:id` | no       | no     | self*  | yes   |
 
 `*` = sous entendu, il faudrait rajouter un attribut `author_id` sur un `tag` afin de vérifier si l'auteur a le droit de modifier le tag s'il en est propriétaire
-
 

@@ -43,6 +43,7 @@ describe("[GET] /api/users", () => {
       firstname: databaseAlice.firstname,
       lastname: databaseAlice.lastname,
       email: databaseAlice.email,
+      role: databaseAlice.role,
       created_at: databaseAlice.created_at.toISOString(),
       updated_at: databaseAlice.updated_at.toISOString()
     });
