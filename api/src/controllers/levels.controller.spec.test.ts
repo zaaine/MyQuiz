@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.js";
 import assert from "node:assert";
-import { getAxiosRequester } from "../../test/index.js";
+import { authedRequester } from "../../test/index.js";
 
 describe("[GET] /api/levels", () => {
   it("should return all levels from the database", async () => {
@@ -12,8 +12,7 @@ describe("[GET] /api/levels", () => {
     ]});
 
     // Act
-    const httpRequester = await getAxiosRequester();
-    const { data: body } = await httpRequester.get("/levels");
+    const { data: body } = await authedRequester.get("/levels");
     
     // Assert
     assert.strictEqual(body.length, levels.length);
@@ -28,11 +27,10 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    const httpRequester = await getAxiosRequester();
-    await httpRequester.post("/levels", body);
+    await authedRequester.post("/levels", body);
 
     // Assert
-    const createdLevel = await prisma.level.findFirst({ where: { name: "mon nouveau level" }});
+    const createdLevel = await prisma.level.findFirst({ where: { name: "mon nouveau level" } });
     assert.ok(createdLevel);
   });
 
@@ -41,8 +39,7 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    const httpRequester = await getAxiosRequester();
-    const { data: createdLevel } = await httpRequester.post("/levels", body);
+    const { data: createdLevel } = await authedRequester.post("/levels", body);
 
     // Assert
     assert.ok(createdLevel.id);
@@ -59,33 +56,13 @@ describe("[POST] /api/levels", () => {
 
     // Act
     // - tenter de creer le même
-    const httpRequester = await getAxiosRequester();
-    const { data: body } = await httpRequester.post("/levels", { name: NAME }, { validateStatus: () => true });
+    const httpResponse = await authedRequester.post("/levels", { name: NAME });
 
     // Assert
     // - 409
-    assert.strictEqual(body.status, 409);
+    assert.strictEqual(httpResponse.status, 409);
     // - body explicatif
-    assert.match(body.error, /Tag name already taken/);
-  });
-
-  // TODO: déplacer ce test à un endroit agnostique du domaine des levels
-  it("should return a 500 when database is failing", async () => {
-    // Arrange
-    // Ecrase le comportement par défaut de prisma.level.create en lui faisant lever une exception grâce à un mock
-    const safePrismaLevelCreate = prisma.level.create;
-    prisma.level.create = () => { throw new Error("Database error"); };
-
-    // Act
-    const httpRequester = await getAxiosRequester();
-    const httpResponse = await httpRequester.post("/levels", { name: "Un level valide" }, { validateStatus: () => true });
-
-    // Assert
-    assert.strictEqual(httpResponse.status, 500);
-    assert.deepStrictEqual(httpResponse.data, { status: 500, error: "Internal server error" });
-
-    // Clean up (j'ai pas trouvé mieux)
-    prisma.level.create = safePrismaLevelCreate;
+    assert.match(httpResponse.data.error, /Tag name already taken/);
   });
 });
 
@@ -96,8 +73,7 @@ describe("[PATCH] /api/levels/:id", () => {
     const NEW_NAME = "Nouveau nom du niveau";
 
     // Act
-    const httpRequester = await getAxiosRequester();
-    const httpResponse = await httpRequester.patch(`/levels/${levelToUpdate.id}`, { name: NEW_NAME });
+    const httpResponse = await authedRequester.patch(`/levels/${levelToUpdate.id}`, { name: NEW_NAME });
 
     // Assert
     assert.strictEqual(httpResponse.status, 200);

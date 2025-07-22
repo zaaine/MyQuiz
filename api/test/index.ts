@@ -1,26 +1,34 @@
 import axios from "axios";
-import { prisma } from "../src/models/index.js";
 import { generateAuthenticationTokens } from "../src/lib/tokens.js";
 import { User } from "@prisma/client";
 
-export async function getAxiosRequester(user?: User) {
-  const apiBaseUrl = `http://localhost:7357/api`;
+// API BASE URL pour les tests
+export const apiBaseUrl = `http://localhost:7357/api`;
 
-  const authenticatedUser = user || await prisma.user.create({ data: {
-    firstname: "Authed user",
-    lastname: "Authed user",
-    email: "authed@oclock.io",
-    password: "P4ssword!",
-    role: "admin"
-  } });
-  
-  const { accessToken } = generateAuthenticationTokens(authenticatedUser);
-  
-  const httpRequester = axios.create({
-    baseURL: apiBaseUrl,
-    headers: { "Authorization": `Bearer ${accessToken.token}` }
+// Utilitaire pour faire des appels API en tant que "admin"
+export const authedRequester = buildAuthedRequester(buildFakeUser());
+
+// Utilitaire pour faire des appels API en tant que "l'user passer en argument"
+export function buildAuthedRequester(user: User) {
+  const { accessToken } = generateAuthenticationTokens(user);
+  return axios.create({
+    baseURL: apiBaseUrl, // pour ne pas avoir besoin de préfixer par `http://localhost:7357/api`
+    headers: { "Authorization": `Bearer ${accessToken.token}` }, // pour authentifier les requêtes
+    validateStatus: () => true // pour que axios ne lève pas d'exception lors le status renvoyé est 4XX ou 5XX
   });
-
-  return httpRequester;
 }
 
+// Utilitaire pour fabriquer un faux utilisateur
+export function buildFakeUser(user?: Partial<User>): User {
+  return {
+    id: 1000000,
+    firstname: "firstname",
+    lastname: "lastname",
+    email: "firstname@oclock.io",
+    password: "P4$$w0rd",
+    role: "admin",
+    created_at: new Date(),
+    updated_at: new Date(),
+    ...user
+  };
+};
