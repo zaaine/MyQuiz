@@ -39,7 +39,7 @@
   - Implémentation plus complexe
   - Plus difficile à auditer (donc tester automatiquement est incontournable)
 - **Cas d’usage** : 
-  - Systèmes complexes, administration publique, applications multisites.
+  - Systèmes complexes, administration publique.
 
 ### ACL (Access Control List)
 - **Principe** : 
@@ -67,10 +67,10 @@ C'est une implémentation courante dans les apps modernes.
 
 ### Permissions prédéfinies ou persistées
 
-| Méthode                            | Avantages                  | Inconvénients                         | Quand l’utiliser                              |
-| ---------------------------------- | -------------------------- | ------------------------------------- | --------------------------------------------- |
-| **Permissions codées en dur**      | Simple, rapide, performant | Peu flexible, nécessite redeploiement | Peu de rôles fixes, appli simple              |
-| **Permissions en base de données** | Flexible, personnalisable  | Complexe, surcharge potentielle       | Espace administrateurs pour donner des droits |
+| Méthode                            | Avantages                     | Inconvénients                         | Quand l’utiliser                              |
+| ---------------------------------- | ----------------------------- | ------------------------------------- | --------------------------------------------- |
+| **Permissions codées en dur**      | Simple, rapide, performant    | Peu flexible, nécessite redeploiement | Peu de rôles fixes, appli simple              |
+| **Permissions en base de données** | Contrôle dynamique des droits | Complexe, surcharge potentielle       | Espace administrateurs pour donner des droits |
 
 ### Stockage des rôles et permissions
 
@@ -91,11 +91,11 @@ C'est une implémentation courante dans les apps modernes.
 - **Inconvénients** : couplé à l'API, peu réutilisable
 - **Quand** : petite API REST ou back-office simple.
 
-| Permission     | Endpoint            |
-| -------------- | ------------------- |
-| `user:read`    | `GET /users`        |
-| `user:update`  | `PATCH /users/:id`  |
-| `upser:delete` | `DELETE /users/:id` |
+| Permission        | Endpoint            |
+| ----------------- | ------------------- |
+| `user:get-all`    | `GET /users`        |
+| `user:patch-one`  | `PATCH /users/:id`  |
+| `user:delete-one` | `DELETE /users/:id` |
 
 
 ### Associer aux ACTIONS METIER
@@ -115,10 +115,11 @@ C'est une implémentation courante dans les apps modernes.
 
 ## Résumé des cas d'usage
 
-| Besoin                                        | Approche possible                                                                                                                      |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| CRUD simple et stable                         | Attribut `role` sur l’utilisateur + permissions sur endpoints                                                                          |
-| Plusieurs rôles par utilisateurs              | Table de jointure `user_roles` pour attribuer plusieurs rôles à un même utilisateur                                                    |
-| Gestion fine des permissions par rôle         | Modèle URP : `users`, `roles`, `permissions`, `role_permissions`                                                                       |
-| Gestion fine des permissions par utilisateurs | Modèle URP + table `user_permissions` pour ajouter des permissions spécifiques à un utilisateur, en plus ou en dérogation de ses rôles |
+| Besoin                                        | Approche possible                                                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| CRUD simple et stable                         | Attribut `role` sur l’utilisateur + permissions sur endpoints                                   |
+| Plusieurs rôles par utilisateurs              | Table de jointure `user_roles` pour attribuer plusieurs rôles à un même utilisateur             |
+| Gestion fine des permissions par rôle         | Modèle URP : `users`, `roles`, `permissions`, `role_permissions`                                |
+| Gestion fine des permissions par utilisateurs | Modèle URP + table `user_permissions` pour ajouter des permissions spécifiques à un utilisateur |
+
 
