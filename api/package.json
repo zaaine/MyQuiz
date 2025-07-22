@@ -38,6 +38,7 @@
     "@prisma/client": "^6.11.1",
     "@types/cors": "^2.8.19",
     "argon2": "^0.43.1",
+    "axios": "^1.10.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",

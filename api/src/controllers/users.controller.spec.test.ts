@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.js";
+import { getAxiosRequester } from "../../test/index.js";
 
 describe("[GET] /api/users", () => {
 
@@ -8,19 +9,18 @@ describe("[GET] /api/users", () => {
     // Arrange
     // - utiliser prisma pour insérer un user en BDD
     const databaseUsers = await prisma.user.createManyAndReturn({ data: [
-      { firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: "P4$$word!" },
-      { firstname: "Bobby", lastname: "Oclock", email: "bobby@oclock.io", password: "P4$$word!" },
+      { firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: "P4$$word!", role: "admin" },
+      { firstname: "Bobby", lastname: "Oclock", email: "bobby@oclock.io", password: "P4$$word!", role: "member" },
     ] });
-
 
     // Act
     // - appel API
-    const httpResponse = await fetch("http://localhost:7357/api/users");
-    const responseUsers = await httpResponse.json();
+    const httpRequester = await getAxiosRequester(databaseUsers[0]);
+    const { data: responseUsers } = await httpRequester.get("/users"); // data = le body jsonifié
 
     // Assert
     // - s'assurer que le retour de l'API correspond bien à l'utilisateur qu'on a inséré en base avec prisma
-    assert.strictEqual(responseUsers.length, 2); // On vérifie que c'est un tableau avec 2 éléments
+    assert.strictEqual(responseUsers.length, 2); // On vérifie que c'est un tableau avec 3 éléments
     assert.strictEqual(responseUsers[0].id, databaseUsers[0].id); // On vérifie que l'ID reçu pour Alice est bien le même que celui la BDD
     assert.strictEqual(responseUsers[1].id, databaseUsers[1].id);
     assert.strictEqual(responseUsers[0].email, "alice@oclock.io");
@@ -30,12 +30,13 @@ describe("[GET] /api/users", () => {
   it("should return users with the necessary properties", async () => {
     // Arrange
     const databaseAlice = await prisma.user.create({ data: {
-      firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: "P4$$word!"
+      firstname: "Alice", lastname: "Oclock", email: "alice@oclock.io", password: "P4$$word!", role: "admin"
     } });
 
     // Act
-    const httpResponse = await fetch("http://localhost:7357/api/users");
-    const [apiAlice] = await httpResponse.json();
+    const httpRequester = await getAxiosRequester(databaseAlice);
+    const { data } = await httpRequester.get("/users");
+    const apiAlice = data[0];
 
     // Assert
     assert.deepStrictEqual(apiAlice, {
@@ -51,8 +52,8 @@ describe("[GET] /api/users", () => {
 
   it("should accept the 'limit' query param", async () => {
     // Arrange
-    await prisma.user.createMany({ data: [
-      { firstname: "Charlie", lastname: "Smith", email: "charlie@example.com", password: "SecurePass1!" },
+    const databaseUsers = await prisma.user.createManyAndReturn({ data: [
+      { firstname: "Charlie", lastname: "Smith", email: "charlie@example.com", password: "SecurePass1!", role: "admin" },
       { firstname: "Diana", lastname: "Johnson", email: "diana@example.com", password: "MyPass123!" },
       { firstname: "Edward", lastname: "Brown", email: "edward@example.com", password: "StrongPwd2!" },
       { firstname: "Fiona", lastname: "Davis", email: "fiona@example.com", password: "SafeWord4!" },
@@ -61,8 +62,8 @@ describe("[GET] /api/users", () => {
     const NB_OF_REQUESTED_USERS = 3;
       
     // Act
-    const httpResponse = await fetch(`http://localhost:7357/api/users?limit=${NB_OF_REQUESTED_USERS}`);
-    const users: Array<any> = await httpResponse.json();
+    const httpRequester = await getAxiosRequester(databaseUsers[0]);
+    const { data: users } = await httpRequester.get(`/users?limit=${NB_OF_REQUESTED_USERS}`);
     
     // Assert
     assert.strictEqual(users.length, NB_OF_REQUESTED_USERS);
