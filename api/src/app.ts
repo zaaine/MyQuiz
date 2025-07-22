@@ -5,12 +5,16 @@ import { config } from "../config.js";
 import { globalErrorHandler } from "./middlewares/global-error-handler.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { infoMiddleware } from "./middlewares/info.middleware.js";
+import cookieParser from "cookie-parser";
 
 // Créer une app Express
 export const app = express();
 
 // Autoriser les requêtes cross-origin
 app.use(cors({ origin: config.server.allowedOrigins }));
+
+// Cookie parser
+app.use(cookieParser());
 
 // Body parser pour récupérer les body "application/json" dans req.body
 app.use(express.json());

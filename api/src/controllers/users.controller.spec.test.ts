@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { prisma } from "../models/index";
+import { prisma } from "../models/index.js";
 
 describe("[GET] /api/users", () => {
 

@@ -20,5 +20,5 @@
     /* Completeness */
     "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
   },
-  "exclude": ["**/*.test.ts"]
+  // "exclude": ["**/*.test.ts"]  // TODO: trouver un moyen de garder l'auto-import dans les fichiers tout en excluant les tests du bundle final
 }

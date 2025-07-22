@@ -37,7 +37,7 @@
   - Adapté aux règles complexes ou dynamiques
 - **Inconvénients** :
   - Implémentation plus complexe
-  - Plus difficile à auditer
+  - Plus difficile à auditer (donc tester automatiquement est incontournable)
 - **Cas d’usage** : 
   - Systèmes complexes, administration publique, applications multisites.
 
@@ -49,7 +49,7 @@
 - **Avantages** :
   - Contrôle très fin par ressource
 - **Inconvénients** :
-  - Peu scalable si beaucoup de ressources
+  - UX souvent complexe
 - **Cas d’usage** : 
   - Systèmes de fichiers, outils de collaboration comme Google Docs.
 
