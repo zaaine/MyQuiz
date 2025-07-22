@@ -1,6 +1,5 @@
 import argon2 from "argon2";
 import type { Request, Response } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
 import z from "zod";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.js";
 import { prisma } from "../models/index.js";
@@ -135,11 +134,7 @@ export async function refreshAccessToken(req: Request, res: Response) {
 }
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
-  // Récupérer le token via le cookie `accessToken=XXXXX` ou via le header `Authorization: Bearer XXXXX`
-  const accessToken = extractAccessToken(req);
-
-  // Valider et décoder le token, et récupérer son payload
-  const { userId } = verifyAndDecodeJWT(accessToken);
+  const userId = req.userId;
 
   // Récupérer l'utilisteur en BDD (sans son MDP)
   const user = await prisma.user.findUnique({
@@ -150,31 +145,6 @@ export async function getAuthenticatedUser(req: Request, res: Response) {
 
   // Renvoie des données controlées
   res.json(user);
-}
-
-function extractAccessToken(req: Request): string {
-  if (typeof req.cookies?.accessToken === "string") {
-    return req.cookies.accessToken;
-  }
-
-  if (typeof req.headers?.authorization === "string") {
-    return req.headers.authorization.split(" ")[1];
-  }
-
-  // S'il n'y a pas d'accessToken (ni dans les cookies, ni dans les headers)
-  // Alors, on throw une erreur Unauthrorized qui remonte à notre global-error-handler
-  // Qui s'occupe de renvoyer une 401
-  throw new UnauthorizedError("Access Token not provided");
-}
-
-function verifyAndDecodeJWT(accessToken: string): JwtPayload {
-  try {
-    const payload = jwt.verify(accessToken, config.server.jwtSecret) as JwtPayload;
-    return payload;
-  } catch (error) {
-    console.error(error);
-    throw new UnauthorizedError("Invalid or expired access token");
-  }
 }
 
 interface Token {
