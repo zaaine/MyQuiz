@@ -1,7 +1,8 @@
 import assert from "node:assert";
 import argon2 from "argon2";
-import { prisma } from "../models/index.js";
 import { beforeEach, describe, it } from "node:test";
+import { prisma } from "../models/index.js";
+import { generateAuthenticationTokens } from "../lib/tokens.js";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
@@ -80,7 +81,7 @@ describe("[POST] /auth/login", () => {
     // ASSERT
     assert.strictEqual(httpResponse.status, 200);
     assert.match(body.accessToken.token, /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/); // On s'assure d'avoir le token dans le body
-    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/); // On s'assure d'avoir le token dans le header set-cookie
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+/); // On s'assure d'avoir le token dans le header set-cookie
   });
 
   it("should generate a refresh token when the user authenticate correctly", async () => {
@@ -99,5 +100,139 @@ describe("[POST] /auth/login", () => {
     assert.strictEqual(httpResponse.status, 200);
     assert.ok(body.refreshToken.token); // On s'assure d'avoir le token dans le body
     assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/); // On s'assure d'avoir le token dans le header set-cookie
+  });
+});
+
+describe("[POST] /auth/logout", () => {
+  it("should return a 204 status and new cookies to unset existing ones", async () => {
+    // ARRANGE
+    it.mock.method(Math, 'random', () => "FAKE");
+    
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/logout", {
+      method: "POST"
+    });
+    
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 204);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=FAKE/);;
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=FAKE/);;
+  });
+});
+
+describe("[POST] /auth/refresh", () => {
+  it("should return a new access token an refresh token", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("2080/01/01") // Celui là a priori il sera valable un p'tit moment
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "refreshToken": refreshToken.token })
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/);
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/);
+  });
+
+  it("should return 401 when the access token is not valid", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("1990/01/01") // Celui là a priori il n'est plus valide
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "refreshToken": refreshToken.token })
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 401);
+  });
+
+  it("should return a new access token an refresh token when the refresh token is provided in cookies", async () => {
+    // ARRANGE
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    const refreshToken = await prisma.refreshToken.create({ data: {
+      token: "12345",
+      user_id: user.id,
+      expired_at: new Date("2080/01/01") // Celui là a priori il sera valable un p'tit moment
+    }});
+
+    // ACT
+    const httpResponse = await fetch("http://localhost:7357/api/auth/refresh", {
+      method: "POST",
+      headers: { "Cookie": `refreshToken=${refreshToken.token}` },
+      credentials: "include"
+    });
+
+    // ASSERT
+    assert.strictEqual(httpResponse.status, 200);
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/);
+    assert.match(httpResponse.headers.get("set-cookie")!, /refreshToken=/);
+  });
+});
+
+describe("[GET] /auth/me", () => {
+  it("should return the authenticated user when the provided access token is valid", async () => {
+    // == ARRANGE ==
+    // Générer un utilisateur
+    const user = await prisma.user.create({ data: {
+      firstname: "John",
+      lastname: "Doe",
+      email: "john@oclock.io",
+      password: "password"
+    } });
+    // Générer un accessToken valide pour cet utilisateur
+    const { accessToken } = generateAuthenticationTokens(user);
+
+    // == ACT ==
+    // GET `/auth/me` avec headers "Authorization: Bearer XXXX"
+    const httpResponse = await fetch(`http://localhost:7357/api/auth/me`, {
+      headers: { "Authorization": `Bearer ${accessToken.token}` }
+    });
+    const loggedUser = await httpResponse.json();
+
+    // == ASSERT ==
+    // S'assurer des champs récupérés
+    assert.strictEqual(httpResponse.status, 200);
+    assert.strictEqual(loggedUser.id, user.id);
+    assert.strictEqual(loggedUser.password, undefined);
+  });
+
+  it("should return a 401 when the access token is not provided", async () => {
+    // == ACT ==
+    const httpResponse = await fetch(`http://localhost:7357/api/auth/me`);
+
+    // == ASSERT ==
+    assert.strictEqual(httpResponse.status, 401);
   });
 });
