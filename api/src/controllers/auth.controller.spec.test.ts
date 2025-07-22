@@ -80,7 +80,7 @@ describe("[POST] /auth/login", () => {
     // ASSERT
     assert.strictEqual(httpResponse.status, 200);
     assert.match(body.accessToken.token, /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/); // On s'assure d'avoir le token dans le body
-    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=/); // On s'assure d'avoir le token dans le header set-cookie
+    assert.match(httpResponse.headers.get("set-cookie")!, /accessToken=[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+/); // On s'assure d'avoir le token dans le header set-cookie
   });
 
   it("should generate a refresh token when the user authenticate correctly", async () => {

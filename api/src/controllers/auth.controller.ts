@@ -191,7 +191,7 @@ async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
 }
 
 function setAccessTokenCookie(res: Response, accessToken: Token) {
-  res.cookie("accessToken", accessToken, {
+  res.cookie("accessToken", accessToken.token, {
     httpOnly: true,
     maxAge: accessToken.expiresInMS, // 1h
     secure: false // HTTP
@@ -199,7 +199,7 @@ function setAccessTokenCookie(res: Response, accessToken: Token) {
 }
 
 function setRefreshTokenCookie(res: Response, refreshToken: Token) {
-  res.cookie("refreshToken", refreshToken, {
+  res.cookie("refreshToken", refreshToken.token, {
     httpOnly: true,
     maxAge: refreshToken.expiresInMS, // 7j
     secure: false, // HTTP
