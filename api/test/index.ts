@@ -6,9 +6,11 @@ import { User } from "@prisma/client";
 export const apiBaseUrl = `http://localhost:7357/api`;
 
 // Utilitaire pour faire des appels API en tant que "admin"
+// Authentification stateless ici : l'utilisateur n'est pas présent en base de données
 export const authedRequester = buildAuthedRequester(buildFakeUser());
 
 // Utilitaire pour faire des appels API en tant que "l'user passer en argument"
+// Authentification stateless ou stateful au choix, selon si l'utilisateur fourni en argument est également ajouté à la BDD ou non 
 export function buildAuthedRequester(user: User) {
   const { accessToken } = generateAuthenticationTokens(user);
   return axios.create({

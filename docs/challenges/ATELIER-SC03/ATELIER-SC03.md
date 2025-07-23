@@ -1,5 +1,7 @@
 # SC03E03/4 - Atelier
 
+## Késako ?
+
 Pour cet atelier, l'objetif est d'implémenter un maximum de routes API, ainsi que quelques tests pour chaque route. L'architecture a déjà été mise en place pendant les semaines précédentes. Ainsi, c'est comme en entreprise : on rajoute des fonctionnalités sur une base existante.
 
 Sentez-vous libre d'ajuster les spécifications au besoin : 
@@ -8,15 +10,17 @@ Sentez-vous libre d'ajuster les spécifications au besoin :
 - mais également pour améliorer ce qui est proposé si vous le souhaitez
 - ⚠️ attention à veiller à documenter les changements de spécification
 
-## Branches et Pull Request
+## Branches, Pull Request et Issues
 
 Pour chaque endpoint, penser à créer une **nouvelle branche** puis soumettre et merger celle-ci via l'interface Github. On reste dans l'esprit entreprise ! 
 
-Une fois la Pull Request créée et les tests validées par la pipeline, vous pouvez : 
+Une fois la **Pull Request** créée et les tests validées par la pipeline, vous pouvez : 
 - ajouter votre reviewer assigné
 - ajouter le formateur (ou helper) au reviewer également
 - puis merger la PR (malgré qu'il n'y ait pas encore eu de review, histoire de ne pas vous bloquer)
 - puis mettre à jour votre branche `master` et tirer une nouvelle branche pour la prochaien feature !
+
+En cas de difficulté, penser à créer une issue sur [le dépot de soutien de votre promo](https://github.com/O-clock-Athenes/Soutien-ateliers), de sorte à aider à établir un ordre de passage ! Même pour une brève question, n'hésitez pas, ça ne mange pas de pain !
 
 ## API
 
@@ -41,7 +45,7 @@ Ordre (suggéré) pour les endspoints :
 
 **Note : on prefèrera 3-4 routes propres, bien codées, bien testées, sécurisées plutôt que d'essayer de produire toute l'API (mais baclée) sur cet atelier**
 
-## Rappels
+## Rappels lancement de l'application
 
 Pour installer et lancer l'application, voir la [documentation](../../../INSTALL.md)
 
