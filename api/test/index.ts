@@ -26,7 +26,7 @@ export function buildFakeUser(user?: Partial<User>): User {
     id: 1000000,
     firstname: "firstname",
     lastname: "lastname",
-    email: "firstname@oclock.io",
+    email: `user${Math.random()}${Date.now()}@oclock.io`,
     password: "P4$$w0rd",
     role: "admin",
     created_at: new Date(),

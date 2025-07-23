@@ -1,0 +1,7 @@
+import { Router } from "express";
+import * as tagsController from "../controllers/tags.controller.js";
+import { checkRoles } from "../middlewares/access-control.middleware.js";
+
+export const router = Router();
+
+router.get("/tags", checkRoles(["member", "author", "admin"]), tagsController.getAllTags);
