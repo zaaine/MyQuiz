@@ -8,3 +8,4 @@ router.get("/levels", checkRoles(["member", "author", "admin"]),levelsController
 router.get("/levels/:id", checkRoles(["member", "author", "admin"]), levelsController.getOneLevel);
 router.post("/levels", checkRoles(["admin"]), levelsController.createLevel);
 router.patch("/levels/:id", checkRoles(["admin"]), levelsController.updateLevel);
+router.delete("/levels/:id", checkRoles(["admin"]), levelsController.deleteLevel);
