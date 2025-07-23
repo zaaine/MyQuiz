@@ -5,5 +5,6 @@ import { checkRoles } from "../middlewares/access-control.middleware.js";
 export const router = Router();
 
 router.get("/levels", checkRoles(["member", "author", "admin"]),levelsController.getAllLevels);
+router.get("/levels/:id", checkRoles(["member", "author", "admin"]), levelsController.getOneLevel);
 router.post("/levels", checkRoles(["admin"]), levelsController.createLevel);
 router.patch("/levels/:id", checkRoles(["admin"]), levelsController.updateLevel);

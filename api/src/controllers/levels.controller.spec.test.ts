@@ -21,6 +21,25 @@ describe("[GET] /api/levels", () => {
   });
 });
 
+describe("[GET] /api/levels/:id", () => {
+  it("should return the level from the database", async () => {
+    const LEVEL = { name: "Mon niveau" };
+    const databaseLevel = await prisma.level.create({ data: LEVEL });
+
+    const { data: level } = await authedRequester.get(`/levels/${databaseLevel.id}`);
+
+    assert.partialDeepStrictEqual(level, LEVEL);
+  });
+
+  it("should return a 404 when the requested level does not exist", async () => {
+    const UNEXISTING_LEVEL_ID = 42;
+
+    const { status } = await authedRequester.get(`/levels/${UNEXISTING_LEVEL_ID}`);
+
+    assert.equal(status, 404);
+  });
+});
+
 describe("[POST] /api/levels", () => {
   it("should create a level in the databse", async () => {
     // Arrange
