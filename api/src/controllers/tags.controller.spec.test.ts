@@ -241,6 +241,63 @@ describe("tag.controller", () => {
     });
   });
 
+  describe("[PATCH] /api/tags/:id", () => {
+    let tagToUpdate: Tag;
+
+    beforeEach(async () => {
+      tagToUpdate = await prisma.tag.create({ data: {
+        name: "Tag à mettre à jour",
+        author_id: author.id
+      }});
+    });
+
+    it("should return the updated tag", async () => {
+      const NEW_NAME = "Nouveau nom du tag";
+
+      const { status, data: tag } = await authedRequester.patch(`/tags/${tagToUpdate.id}`, { name: NEW_NAME });
+
+      assert.equal(status, 200);
+      assert.equal(tag.name, NEW_NAME);
+    });
+
+    it("should effectively update the tag in database", async () => {
+      const NEW_NAME = "Nouveau nom du tag";
+
+      await authedRequester.patch(`/tags/${tagToUpdate.id}`, { name: NEW_NAME });
+
+      const updatedTag = await prisma.tag.findUniqueOrThrow({ where: { id: tagToUpdate.id } });
+      assert.equal(updatedTag.name, NEW_NAME);
+    });
+
+    it("should update the color", async () => {
+      // TODO
+    });
+
+    it("should update the parent tag", async () => {
+      // TODO
+    });
+
+    it("should unset the color when null is provided", async () => {
+      // TODO
+    });
+
+    it("should unset the parent tag when null is provided", async () => {
+      // TODO
+    });
+
+    it("should return a 409 when the new name is already taken", async () => {
+      // TODO
+    });
+
+    it("should return a 404 when the new parent tag does not exist in the database", async () => {
+      // TODO
+    });
+
+    it("should return a 403 when the author is not the creator of the tag", async () => {
+      // TODO
+    });
+  });
+
   describe("[DELETE] /api/tags/:id", () => {
     it("should delete the tags from the database", async () => {
       const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
