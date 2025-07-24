@@ -2,7 +2,8 @@ import { Request, Response } from "express";
 import { prisma } from "../models/index.js";
 import z from "zod";
 import { parseIdFromParams } from "./utils.js";
-import { NotFoundError } from "../lib/errors.js";
+import { ForbiddenError, NotFoundError } from "../lib/errors.js";
+import { Tag } from "@prisma/client";
 
 export async function getAllTags(req: Request, res: Response) {
   // BONUS : on améliore la route avec (quelques) query params :
@@ -49,4 +50,26 @@ export async function getOneTag(req: Request, res: Response) {
 
   // Respond to client
   res.json(tag);
+}
+
+export async function deleteTag(req: Request, res: Response) {
+  const tagId = await parseIdFromParams(req.params.id);
+
+  const tag = await prisma.tag.findUnique({ where: { id: tagId } });
+  if (! tag) { throw new NotFoundError("Tag not found"); }
+
+  assertUserCanManageTag(tag, req);
+
+  await prisma.tag.delete({ where: { id: tagId } });
+  res.status(204).json();
+}
+
+function assertUserCanManageTag(tag: Tag, req: Request) {
+  // Si l'utilisateur est administrateur, il a tous les droits sur le tag
+  if (req.userRole === "admin") { return; }
+
+  // Si l'utilisateur est author, et qu'il est le créateur du tag,  il a tous les droits sur le tag
+  if (req.userRole === "author" && req.userId === tag.author_id) { return; }
+
+  throw new ForbiddenError(`User ${req.userId} cannot manage tag ${tag.id}`);
 }

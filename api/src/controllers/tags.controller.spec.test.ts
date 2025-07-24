@@ -1,7 +1,7 @@
 import { beforeEach, describe, it } from "node:test";
 import { prisma } from "../models/index.js";
 import { Tag, User } from "@prisma/client";
-import { authedRequester, buildFakeUser } from "../../test/index.js";
+import { authedRequester, buildAuthedRequester, buildFakeUser } from "../../test/index.js";
 import assert from "node:assert";
 
 describe("tag.controller", () => {
@@ -186,6 +186,45 @@ describe("tag.controller", () => {
 
       const { status } = await authedRequester.get(`/tags/${UNEXISTING_ID}`);
 
+      assert.equal(status, 404);
+    });
+  });
+
+  describe("[DELETE] /api/tags/:id", () => {
+    it("should delete the tags from the database", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+    
+      const { status } = await authedRequester.delete(`/tags/${tag.id}`);
+    
+      assert.equal(status, 204);
+      const remainingNumberOfTags = await prisma.tag.count();
+      assert.equal(remainingNumberOfTags, 0);
+    });
+
+    it("should delete the tag if the requester is an author that created the tag", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+      const httpRequester = buildAuthedRequester(author);
+
+      const { status } = await httpRequester.delete(`/tags/${tag.id}`);
+
+      assert.equal(status, 204);
+    });
+
+    it("should return a 403 when the requester is an author that is NOT the creator of the tag", async () => {
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: author.id } });
+      const anotherAuthor = await prisma.user.create({ data: buildFakeUser({ id: 42, role: "author" }) });
+      const httpRequester = buildAuthedRequester(anotherAuthor);
+
+      const { status } = await httpRequester.delete(`/tags/${tag.id}`);
+
+      assert.equal(status, 403);
+    });
+    
+    it("should return a 404 when the tag to delete does not exist", async () => {
+      const UNEXISTING_TAG_ID = 42;
+    
+      const { status } = await authedRequester.delete(`/tags/${UNEXISTING_TAG_ID}`);
+    
       assert.equal(status, 404);
     });
   });
