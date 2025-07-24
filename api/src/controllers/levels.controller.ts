@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import z from "zod";
 import { prisma } from "../models/index.js";
 import { ConflictError, NotFoundError } from "../lib/errors.js";
+import { parseIdFromParams } from "./utils.js";
 
 export async function getAllLevels(req: Request, res: Response) {
   // Récupérer tous les levels en BDD
@@ -9,6 +10,15 @@ export async function getAllLevels(req: Request, res: Response) {
 
   // Les renvoyer
   res.json(levels);
+}
+
+export async function getOneLevel(req: Request, res: Response) {
+  const levelId = await parseIdFromParams(req.params.id);
+  
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+  if (!level) { throw new NotFoundError("Level not found"); }
+
+  res.json(level);
 }
 
 export async function createLevel(req: Request, res: Response) {
@@ -28,7 +38,7 @@ export async function createLevel(req: Request, res: Response) {
   const createdLevel = await prisma.level.create({ data });
 
   // Réponse au client
-  res.json(createdLevel);
+  res.status(201).json(createdLevel);
 }
 
 export async function updateLevel(req: Request, res: Response) {
@@ -64,3 +74,15 @@ export async function updateLevel(req: Request, res: Response) {
   res.json(updatedLevel);
 }
 
+export async function deleteLevel(req: Request, res: Response) {
+  const levelId = await parseIdFromParams(req.params.id);
+
+  const level = await prisma.level.findUnique({ where: { id: levelId } });
+  if (!level) { throw new NotFoundError("Level not found"); }
+
+  // TODO: check that the level is not linked to some questions before deleting it
+
+  await prisma.level.delete({ where: { id: levelId } });
+
+  res.status(204).end();
+}

@@ -6,6 +6,8 @@ import { globalErrorHandler } from "./middlewares/global-error-handler.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { infoMiddleware } from "./middlewares/info.middleware.js";
 import cookieParser from "cookie-parser";
+import { xssSanitizer } from "./middlewares/xss-sanitizer.middleware.js";
+import { helmetMiddlewre } from "./middlewares/helmet.middleware.js";
 
 // Créer une app Express
 export const app = express();
@@ -18,6 +20,12 @@ app.use(cookieParser());
 
 // Body parser pour récupérer les body "application/json" dans req.body
 app.use(express.json());
+
+// XSS protection
+app.use(xssSanitizer);
+
+// Helmet protection
+app.use(helmetMiddlewre);
 
 // Brancher le routeur de l'API
 app.use("/api", apiRouter);

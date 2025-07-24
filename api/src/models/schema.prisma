@@ -23,6 +23,7 @@ model User {
   role      Role   @default(member)
 
   refresh_tokens RefreshToken[] // alias
+  tags           Tag[]
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now())
@@ -53,4 +54,23 @@ model RefreshToken {
   expired_at DateTime
 
   @@map("refresh_token")
+}
+
+model Tag {
+  id Int @id @default(autoincrement())
+
+  name  String
+  color String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  parent_tag    Tag?  @relation("TagToTag", fields: [parent_tag_id], references: [id])
+  children_tags Tag[] @relation("TagToTag")
+  parent_tag_id Int?
+
+  author    User @relation(fields: [author_id], references: [id])
+  author_id Int
+
+  @@map("tags")
 }
