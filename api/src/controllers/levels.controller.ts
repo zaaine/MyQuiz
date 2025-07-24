@@ -38,7 +38,7 @@ export async function createLevel(req: Request, res: Response) {
   const createdLevel = await prisma.level.create({ data });
 
   // Réponse au client
-  res.json(createdLevel);
+  res.status(201).json(createdLevel);
 }
 
 export async function updateLevel(req: Request, res: Response) {
