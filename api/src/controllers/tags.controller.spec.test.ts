@@ -6,12 +6,14 @@ import assert from "node:assert";
 
 describe("tag.controller", () => {
   let author: User;
+  let authorRequester: ReturnType<typeof buildAuthedRequester>;
 
   beforeEach(async () => {
     author = await prisma.user.create({ data: {
       ...buildFakeUser(),
       role: "author"
     }});
+    authorRequester = buildAuthedRequester(author);
   });
 
   describe("[GET] /api/tags", () => {
@@ -185,6 +187,55 @@ describe("tag.controller", () => {
       const UNEXISTING_ID = 42;
 
       const { status } = await authedRequester.get(`/tags/${UNEXISTING_ID}`);
+
+      assert.equal(status, 404);
+    });
+  });
+
+  describe("[POST] /api/tags", () => {
+    it("should create a tag with the minimum properties", async () => {
+      const TAG = { name: "Tag name" };
+
+      const { status, data: tag } = await authorRequester.post("/tags", TAG);
+
+      assert.equal(status, 201);
+      assert.ok(tag.id);
+      assert.ok(tag.created_at);
+      assert.ok(tag.updated_at);
+      assert.equal(tag.name, TAG.name);
+      assert.equal(tag.author_id, author.id);
+    });
+
+    it("should create a tag with a color", async () => {
+      const TAG = { name: "Tag name", color: "#F0F" };
+
+      const { data: tag } = await authorRequester.post("/tags", TAG);
+
+      assert.equal(tag.color, TAG.color);
+    });
+
+    it("should create a tag that is connected to a parent tag", async () => {
+      const parentTag = await prisma.tag.create({ data: { name: "Sport", author_id: author.id } });
+      const CHILD_TAG = { name: "Tennis", parent_tag_id: parentTag.id };
+
+      const { data: childTag } = await authedRequester.post("/tags", CHILD_TAG);
+
+      assert.equal(childTag.parent_tag_id, parentTag.id);
+    });
+
+    it("should reject the request if the name is already taken", async () => {
+      const TAKEN_NAME = "Sport";
+      await prisma.tag.create({ data: { name: TAKEN_NAME, author_id: author.id } });
+
+      const { status } = await authorRequester.post("/tags", { name: TAKEN_NAME });
+
+      assert.equal(status, 409);
+    });
+
+    it("should reject the request if the provided parent tag does not exist", async () => {
+      const TAG = { name: "Tag avec un parent qui n'existe pas", parent_tag_id: 42 };
+
+      const { status } = await authorRequester.post("/tags", TAG);
 
       assert.equal(status, 404);
     });

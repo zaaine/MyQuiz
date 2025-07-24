@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { prisma } from "../models/index.js";
 import z from "zod";
 import { parseIdFromParams } from "./utils.js";
-import { ForbiddenError, NotFoundError } from "../lib/errors.js";
+import { ConflictError, ForbiddenError, NotFoundError } from "../lib/errors.js";
 import { Tag } from "@prisma/client";
 
 export async function getAllTags(req: Request, res: Response) {
@@ -52,6 +52,31 @@ export async function getOneTag(req: Request, res: Response) {
   res.json(tag);
 }
 
+export async function createTag(req: Request, res: Response) {
+  // Body validation with optional properties
+  const createTagBodySchema = z.object({
+    name: z.string().min(1),
+    color: z.string().regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/, "color property should be an hexadecimal color such as #ff00ff when provided").optional(),
+    parent_tag_id: z.number().int().min(1).optional()
+  });
+  const { name, color, parent_tag_id } = await createTagBodySchema.parseAsync(req.body);
+
+  // Other validations
+  await assertUniqueName(name);
+  await assertParentTagExistsWhenProvided(parent_tag_id);
+
+  // Insertion
+  const tag = await prisma.tag.create({ data: {
+    name,
+    author_id: req.userId,
+    ...(color && { color }),
+    ...(parent_tag_id && { parent_tag_id })
+  }});
+
+  // Respond to client
+  res.status(201).json(tag);
+}
+
 export async function deleteTag(req: Request, res: Response) {
   const tagId = await parseIdFromParams(req.params.id);
 
@@ -72,4 +97,16 @@ function assertUserCanManageTag(tag: Tag, req: Request) {
   if (req.userRole === "author" && req.userId === tag.author_id) { return; }
 
   throw new ForbiddenError(`User ${req.userId} cannot manage tag ${tag.id}`);
+}
+
+async function assertUniqueName(name: string) {
+  const alreadyTakenName = !! await prisma.tag.count({ where: { name }});
+  if (alreadyTakenName) { throw new ConflictError("Tag name is already taken"); }
+}
+
+async function assertParentTagExistsWhenProvided(parent_tag_id?: number) {
+  if (! parent_tag_id) { return; }
+
+  const parentTag = await prisma.tag.findUnique({ where: { id: parent_tag_id } });
+  if (! parentTag) { throw new NotFoundError(`Parent tag ${parent_tag_id} does not exist`); }
 }
