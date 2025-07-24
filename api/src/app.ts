@@ -7,6 +7,7 @@ import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { infoMiddleware } from "./middlewares/info.middleware.js";
 import cookieParser from "cookie-parser";
 import { xssSanitizer } from "./middlewares/xss-sanitizer.middleware.js";
+import { helmetMiddlewre } from "./middlewares/helmet.middleware.js";
 
 // Créer une app Express
 export const app = express();
@@ -22,6 +23,9 @@ app.use(express.json());
 
 // XSS protection
 app.use(xssSanitizer);
+
+// Helmet protection
+app.use(helmetMiddlewre);
 
 // Brancher le routeur de l'API
 app.use("/api", apiRouter);
