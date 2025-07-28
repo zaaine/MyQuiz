@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import z from "zod";
 import { HttpClientError } from "../lib/errors.js";
+import { logger } from "../lib/log.js";
 
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -11,7 +12,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   // - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
   
   // 1) Logger l'erreur pour la traçabilité
-  console.error(error);
+  logger.error('An error occurred:', error);
 
   // 2) Gérer les erreurs de validation Zod - 400 (note : techniquement il faudrait 422, mais l'erreur est trop courante)
   // Vérifier si l'erreur reçue est une erreur zod ? 
