@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Role } from "../models/generated/client/index.js";
 import { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors.js";

@@ -4,7 +4,7 @@ import z from "zod";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.js";
 import { prisma } from "../models/index.js";
 import { config } from "../../config.js";
-import { User } from "@prisma/client";
+import { User } from "../models/generated/client/index.js";
 import { generateAuthenticationTokens } from "../lib/tokens.js";
 
 export async function registerUser(req: Request, res: Response) {

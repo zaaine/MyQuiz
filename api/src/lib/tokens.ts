@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
-import { User } from "@prisma/client";
+import { User } from "../models/generated/client/index.js";
 import { config } from "../../config.js";
 
 export function generateAuthenticationTokens(user: User) {

@@ -10,6 +10,9 @@ export const logger = createLogger({
     format.timestamp(),
     format.json()
   ),
+  defaultMeta: {
+    service: 'api-qcm',
+  },
   // On va définir les transports, c'est-à-dire où les logs vont être envoyés
   transports: [
     new transports.Console({
@@ -26,6 +29,12 @@ export const logger = createLogger({
     new transports.File({
       level: 'http',
       filename: 'combined.log',
+    }),
+    new transports.Http({
+      level: 'http',
+      host: 'localhost',
+      port: 3030,
+      path: '/api/logs'
     })
   ]
 });

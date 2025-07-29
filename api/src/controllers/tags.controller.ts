@@ -3,7 +3,7 @@ import { prisma } from "../models/index.js";
 import z from "zod";
 import { parseIdFromParams } from "./utils.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../lib/errors.js";
-import { Tag } from "@prisma/client";
+import { Tag } from "../models/generated/client/index.js";
 
 export async function getAllTags(req: Request, res: Response) {
   // BONUS : on améliore la route avec (quelques) query params :

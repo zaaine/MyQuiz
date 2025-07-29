@@ -1,6 +1,7 @@
 import axios from "axios";
 import { generateAuthenticationTokens } from "../src/lib/tokens.js";
-import { User } from "@prisma/client";
+import { User } from "../src/models/generated/client/index.js";
+
 
 // API BASE URL pour les tests
 export const apiBaseUrl = `http://localhost:7357/api`;

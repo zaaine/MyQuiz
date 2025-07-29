@@ -1,6 +1,6 @@
 import { beforeEach, describe, it } from "node:test";
 import { prisma } from "../models/index.js";
-import { Tag, User } from "@prisma/client";
+import { Tag, User } from "../models/generated/client/index.js";
 import { authedRequester, buildAuthedRequester, buildFakeUser } from "../../test/index.js";
 import assert from "node:assert";
 

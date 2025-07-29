@@ -3,3 +3,6 @@ dist
 .env
 
 .env.docker
+
+# Ignore all generated folder in the project
+generated

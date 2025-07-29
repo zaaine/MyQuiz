@@ -8,7 +8,7 @@ const insertLogSchema = z.looseObject({
   timestamp: z.coerce.date(),
   service: z.string(),
   method: z.string().max(20).optional(),
-  url: z.url().optional(),
+  url: z.string().optional(),
   status_code: z.number().int().optional(),
   ip: z.string().max(45).optional(),
   user_agent: z.string().optional(),
@@ -33,6 +33,8 @@ export async function createLog(req: Request, res: Response) {
     stack,
     ...rest
   } = insertLogSchema.parse(req.body);
+
+  console.log('Received log data:', req.body);
 
   // Je m'assure que les données récupérées en plus soit simplement du JSON
   const metadata = JSON.parse(JSON.stringify(rest));

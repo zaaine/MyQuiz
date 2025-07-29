@@ -4,7 +4,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { beforeEach, describe, it } from "node:test";
 import { prisma } from "../models/index.js";
 import { generateAuthenticationTokens } from "../lib/tokens.js";
-import { User } from "@prisma/client";
+import { User } from "../models/generated/client/index.js";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
