@@ -15,7 +15,6 @@ export const logger = createLogger({
     new transports.Console({
       format: format.combine(
         // On affiche les logs dans la console avec un format lisible
-        format.colorize(),
         format.prettyPrint()
       )
     }),

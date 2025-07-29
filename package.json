@@ -22,7 +22,8 @@
   "license": "ISC",
   "workspaces": [
     "api",
-    "client"
+    "client",
+    "log-service"
   ],
   "devDependencies": {
     "husky": "^9.1.7"

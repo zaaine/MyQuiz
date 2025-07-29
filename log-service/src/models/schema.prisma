@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LogLevel {
+  error
+  warn
+  info
+  http
+  verbose
+  debug
+  silly
+}
+
+model Log {
+  id          Int      @id @default(autoincrement())
+  level       LogLevel
+  message     String
+  timestamp   DateTime @default(now())
+  service     String
+  created_at  DateTime @default(now())
+  method      String?  @db.VarChar(20)
+  url         String?
+  status_code Int?     @db.Integer
+  ip          String?  @db.VarChar(45)
+  user_agent  String?
+  stack       String?
+  metadata    Json?
+
+  // Les index sont utilisés pour améliorer les performances des requêtes lors des filtres
+  @@index([level])
+  @@index([timestamp])
+  @@index([service])
+  // Pour renommer la table dans la base de données on utilise @@map
+  @@map("log")
+}
