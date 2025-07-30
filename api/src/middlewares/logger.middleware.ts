@@ -9,7 +9,7 @@ export const loggerMiddleware = morgan(
     return JSON.stringify({
       method: tokens.method(req, res),
       url: tokens.url(req, res),
-      status: Number.parseFloat(tokens.status(req, res) || '0'),
+      status_code: Number.parseFloat(tokens.status(req, res) || '0'),
       content_length: tokens.res(req, res, 'content-length'),
       response_time: Number.parseFloat(tokens['response-time'](req, res) || '0'),
       user_agent: tokens['user-agent'](req, res),

@@ -23,6 +23,7 @@
 	- `limit` : nombre
 
 N'hésite pas à créer un schéma zod pour te simplifier la vie 😉
+
 ## (Bonus) Exercice n°3 : Upload d'image
 - Créer un nouveau service nommé `file-upload-service`
 - Configurer le projet (express, tsx, ...)
