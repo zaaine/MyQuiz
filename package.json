@@ -23,7 +23,8 @@
   "workspaces": [
     "api",
     "client",
-    "log-service"
+    "log-service",
+    "file-upload-service"
   ],
   "devDependencies": {
     "husky": "^9.1.7"

@@ -30,4 +30,3 @@ N'hésite pas à créer un schéma zod pour te simplifier la vie 😉
 - Installer la dépendance `formidable` (https://github.com/node-formidable/formidable)
 - Créer une nouvelle route `/api/upload` en `POST`
 - Utiliser `formidable` pour gérer l'upload de fichier en spécifiant un dossier de destination dans le projet.
-
