@@ -6,10 +6,17 @@ import { logger } from "../lib/log.js";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express et c'est obligatoire
-  
   // Plusieurs façon d'appeler ce middleware :
   // - dans un controlleur en amont, `next(error)`
   // - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
+
+  // On définie un objet de base pour la réponse d'erreur
+  // On ne renvoie pas la stack trace en production pour des raisons de sécurité
+  const isProduction = process.env.NODE_ENV === 'production';
+  const baseError = {
+    error: 'An error occurred',
+    stack: isProduction ? undefined : error.stack, // En production, on ne renvoie pas la stack trace pour des raisons de sécurité
+  };
   
   // 1) Logger l'erreur pour la traçabilité
   logger.error('An error occurred:', error);
@@ -20,6 +27,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     res
       .status(400)
       .json({
+        ...baseError,
         status: 400,
         error: z.prettifyError(error)
       });
@@ -34,6 +42,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     res
       .status(error.status)
       .json({
+        ...baseError,
         status: error.status,
         error: error.message
       });
@@ -48,7 +57,8 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   res
     .status(500)
     .json({
-      status: 500,
-      error: "Internal server error"
+      ...baseError,
+      status: 500
     });
+  return;
 }
