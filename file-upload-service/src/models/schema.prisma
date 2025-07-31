@@ -1,0 +1,19 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+model File {
+  id               Int      @id @default(autoincrement())
+  size             Int
+  newFilename      String   @unique
+  originalFilename String
+  mimetype         String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

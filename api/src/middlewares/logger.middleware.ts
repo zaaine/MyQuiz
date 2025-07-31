@@ -13,7 +13,7 @@ export const loggerMiddleware = morgan(
       content_length: tokens.res(req, res, 'content-length'),
       response_time: Number.parseFloat(tokens['response-time'](req, res) || '0'),
       user_agent: tokens['user-agent'](req, res),
-      ip: 'ip' in req ? req.ip : req.socket.remoteAddress,
+      ip: req.socket?.remoteAddress,
       userId: 'userId' in req ? req.userId : undefined,
       userRole: 'userRole' in req ? req.userRole : undefined,
     });
