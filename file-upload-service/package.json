@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch --env-file=.env index.ts"
+    "dev": "tsx watch --env-file=.env index.ts",
+    "db:migrate:deploy": "prisma migrate deploy --schema=./src/models/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev --schema=./src/models/schema.prisma --name auto",
+    "db:migrate:reset": "prisma migrate reset --force --schema=./src/models/schema.prisma",
+    "db:generate": "prisma generate --schema=./src/models/schema.prisma",
+    "db:studio": "prisma studio --schema=./src/models/schema.prisma"
   },
   "keywords": [],
   "author": "",
@@ -13,6 +18,7 @@
   "devDependencies": {
     "@types/formidable": "^3.4.5",
     "@types/node": "^24.1.0",
+    "prisma": "^6.13.0",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3"
   },
