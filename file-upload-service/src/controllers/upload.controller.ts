@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { prisma } from "../models/index.js";
 import z from "zod";
 import { existsSync } from "node:fs";
+import sharp from "sharp";
 
 const idParamsSchema = z.object({
   id: z.coerce.number().positive().int(),
@@ -56,8 +57,31 @@ export async function uploadFile(req: Request, res: Response) {
   res.json(filesCreated);
 }
 
+const queryParamsGetFileSchema = z.object({
+  resize: z.string().regex(/^\d+(x\d+)?$/).transform((value) => {
+    const [width, height] = value.split('x').map(Number);
+    return { width, height };
+  }).optional(),
+  quality: z.coerce.number().min(1).max(100).optional(),
+  rotate: z.coerce.number().int().max(360).min(-360).optional(),
+  blur: z.coerce.number().int().min(0).optional(),
+  format: z.enum(['webp', 'jpg', 'png', 'jpeg']).optional(),
+  negate: z.enum(['true', 'false']).transform(v => v === 'true').optional(),
+  tint: z.string().regex(/^#[0-9A-Fa-f]{3,6}$/).optional(),
+  crop: z.string().regex(/^\d+,\d+,\d+,\d+$/).transform(v => {
+    const [left, top, width, height] = v.split(',').map(Number)
+    return {
+      left,
+      top,
+      width,
+      height
+    }
+  }).optional(),
+});
+
 export async function getFile(req: Request, res: Response) {
   const { id } = idParamsSchema.parse(req.params);
+  const queryParams = queryParamsGetFileSchema.parse(req.query);
 
   const file = await prisma.file.findUnique({
     where: { id },
@@ -78,6 +102,53 @@ export async function getFile(req: Request, res: Response) {
     return;
   }
 
-  // Je renvoie le fichier
-  res.sendFile(filePath);
+  // Si le fichier n'est pas une image
+  // Ou si aucune transformation n'est demandée (queryParams vide)
+  // On le renvoie tel quel
+  if(!file.mimetype.startsWith('image/') || Object.keys(queryParams).length === 0) {
+    res.sendFile(filePath);
+    return;
+  }
+
+  const image = sharp(filePath);
+
+  if(queryParams.resize) {
+    image.resize(queryParams.resize.width, queryParams.resize.height);
+  }
+
+  if(queryParams.quality) {
+    const format = file.mimetype.split('/')[1]
+    image.toFormat(format as keyof sharp.FormatEnum, { quality: queryParams.quality });
+  }
+
+  if(queryParams.rotate) {
+    image.rotate(queryParams.rotate);
+  }
+
+  if(queryParams.blur) {
+    image.blur(queryParams.blur);
+  }
+
+  if(queryParams.format) {
+    image.toFormat(queryParams.format);
+  }
+
+  if(queryParams.negate) {
+    image.negate();
+  }
+
+  if(queryParams.tint) {
+    image.tint(queryParams.tint);
+  }
+
+  if(queryParams.crop) {
+    image.extract(queryParams.crop);
+  }
+
+  const buffer = await image.toBuffer();
+
+  res.setHeader('Content-Type', queryParams.format ? `image/${queryParams.format}` : file.mimetype);
+  res.setHeader('Content-Length', buffer.length.toString());
+
+  res.send(buffer);
 }
