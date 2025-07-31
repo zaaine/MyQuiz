@@ -34,7 +34,7 @@ services:                 # Liste des serveurs (nos conteneurs !)
       - oquiz-network
     depends_on:
       - database # On s'assure que le service "database" soit lancé avant de lancer ce service
- 
+        
   client:
     build:
       context: ./client

@@ -19,11 +19,11 @@ RUN npm install
 # On le fait en deux fois la copie pour la mise en cache des étapes précédentes par Docker
 COPY ./ ./
 
-# Créer le dossier dist contenant le code JS compilé que l'on exécutera
-RUN npm run build
-
 # Générer le client prisma capable de se connecter à la BDD
 RUN npm run db:generate
+
+# Créer le dossier dist contenant le code JS compilé que l'on exécutera
+RUN npm run build
 
 # Gérer les variables d'environnement
 # On ne veut PAS copier le .env local dans l'image, car on ne sait pas encore sur quel environnement on va créer un conteneur (local, pre-prod, prod, test)
